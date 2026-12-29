@@ -1,0 +1,14 @@
+schema_version = 1
+[project]
+id = "PROJECT-ID"
+title = "PROJECT-ID"
+language = "vi"
+engine = "manim"
+[manim]
+entrypoint = "scene.py"
+scene = "Main"
+[output]
+aspect_ratio = "16:9"
+[qa]
+keyframes = [2.0]
+duration = [3, 5]

@@ -1,0 +1,3 @@
+REVEAL = 0.65
+STEP = 0.8
+HIGHLIGHT = 0.4

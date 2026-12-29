@@ -1,0 +1,42 @@
+name: Linux verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Render all three full examples
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - name: Native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libcairo2-dev libpango1.0-dev ffmpeg fontconfig fonts-noto-core fonts-dejavu-core texlive-latex-extra texlive-fonts-recommended dvisvgm
+      - run: uv python install 3.12
+      - run: uv sync --locked
+      - run: uv run viz doctor
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+      - name: Full production renders
+        if: github.event_name == 'workflow_dispatch' && inputs.full
+        run: |
+          for project in examples/*; do
+            uv run viz render "$project"
+            uv run viz inspect "$project" --profile final
+          done
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.full
+        with:
+          name: videos-for-review
+          path: outputs/examples/*/final/
