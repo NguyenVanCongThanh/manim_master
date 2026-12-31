@@ -33,6 +33,7 @@ class Project:
     times: list
     duration: list
     events: dict
+    narration: Path | None = None
 
 
 def load(name):
@@ -75,4 +76,11 @@ def load(name):
     if not isinstance(events, dict):
         raise TypeError("Expected a motion table")
     sample_times(events, high)
-    return Project(path, out, entry, scene, times, [low, high], events)
+    narration_file = path / "narration.toml"
+    narration = None
+    if narration_file.exists():
+        from vizworkspace.qa.narration import load_narration
+
+        narration = confined(path, narration_file)
+        load_narration(narration, path, high)
+    return Project(path, out, entry, scene, times, [low, high], events, narration)

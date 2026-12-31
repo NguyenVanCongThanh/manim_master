@@ -1,0 +1,305 @@
+"""Lightweight pixel rasters, multi-channel stacks, zoom locators, and colorbars."""
+
+import numpy as np
+from manim import (
+    DOWN,
+    LEFT,
+    OUT,
+    RESAMPLING_ALGORITHMS,
+    RIGHT,
+    UP,
+    Group,
+    ImageMobject,
+    Rectangle,
+    VGroup,
+)
+
+from vizworkspace.components.math.grid import IndexedGrid
+from vizworkspace.design.colormaps import map_values
+from vizworkspace.design.theme import T, label
+
+from .coords import ImageCoords
+
+
+def to_uint8_rgb(data, colormap="gray", vmin=None, vmax=None):
+    """Convert 2D scalar or 3D RGB arrays into contiguous uint8 RGB images."""
+    arr = np.asarray(data)
+    if arr.ndim == 2:
+        return map_values(arr, mode=colormap, vmin=vmin, vmax=vmax)
+    if arr.ndim == 3 and arr.shape[2] == 3:
+        if arr.dtype == np.uint8:
+            return np.ascontiguousarray(arr)
+        f = arr.astype(float)
+        if not np.isfinite(f).all():
+            raise ValueError("RGB array contains NaN or Inf values")
+        hi = 255.0 if f.max() > 1.0 else 1.0
+        return np.clip(np.rint((f / hi) * 255.0), 0, 255).astype(np.uint8)
+    raise ValueError(f"Expected 2D array or (H, W, 3) RGB array, got shape {arr.shape}")
+
+
+class ImageRaster(Group):
+    """Crisp nearest-neighbor image raster anchored to explicit ImageCoords."""
+
+    def __init__(
+        self,
+        data,
+        pitch=0.5,
+        *,
+        colormap="gray",
+        vmin=None,
+        vmax=None,
+        pixel_scale=1,
+        border_color=None,
+        border_width=1.5,
+    ):
+        super().__init__()
+        arr = np.asarray(data)
+        if arr.ndim not in (2, 3) or arr.shape[0] == 0 or arr.shape[1] == 0:
+            raise ValueError("Expected a non-empty 2D or (H, W, 3) array")
+        if pixel_scale < 1:
+            raise ValueError("pixel_scale must be >= 1")
+        self.data = arr
+        self.colormap = colormap
+        self.vmin = vmin
+        self.vmax = vmax
+        self.coords = ImageCoords(arr.shape[0], arr.shape[1], pitch=pitch)
+        rgb = to_uint8_rgb(arr, colormap=colormap, vmin=vmin, vmax=vmax)
+        if pixel_scale > 1:
+            rgb = np.repeat(np.repeat(rgb, pixel_scale, axis=0), pixel_scale, axis=1)
+        self.image = ImageMobject(rgb)
+        self.image.set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])
+        self.image.stretch_to_fit_width(self.coords.width)
+        self.image.stretch_to_fit_height(self.coords.height)
+        self.add(self.image)
+        if border_color is not None:
+            self.border = Rectangle(
+                width=self.coords.width,
+                height=self.coords.height,
+                stroke_color=border_color,
+                stroke_width=border_width,
+                fill_opacity=0,
+            )
+            self.add(self.border)
+        else:
+            self.border = None
+
+    @property
+    def shape(self):
+        return (self.coords.rows, self.coords.cols)
+
+    def current_coords(self):
+        """Return ImageCoords reflecting the raster's current position and scale."""
+        center = self.image.get_center()
+        pitch = self.image.width / self.coords.cols
+        return ImageCoords(
+            self.coords.rows,
+            self.coords.cols,
+            pitch=float(pitch),
+            center=(float(center[0]), float(center[1]), float(center[2])),
+        )
+
+    def pixel_center(self, row, col):
+        return self.current_coords().pixel_center(row, col)
+
+    def patch_frame(self, row, col, kernel_rows, kernel_cols, color=T.amber, stroke_width=3):
+        cc = self.current_coords()
+        w, h = cc.patch_size(kernel_rows, kernel_cols)
+        rect = Rectangle(
+            width=w, height=h, stroke_color=color, stroke_width=stroke_width, fill_opacity=0
+        )
+        rect.move_to(cc.patch_center(row, col, kernel_rows, kernel_cols))
+        return rect
+
+    def extract_numeric_patch(
+        self,
+        row,
+        col,
+        kernel_rows,
+        kernel_cols,
+        *,
+        size=28,
+        renderer="text",
+        value_format=None,
+        color_cells=True,
+    ):
+        """Build an IndexedGrid exactly aligned over a sub-region of this raster."""
+        if self.data.ndim != 2:
+            raise ValueError("Numeric patch extraction requires a 2D scalar raster")
+        sub = self.data[row : row + kernel_rows, col : col + kernel_cols]
+        if sub.shape != (kernel_rows, kernel_cols):
+            raise IndexError("Patch extends outside raster bounds")
+        cc = self.current_coords()
+        fills = None
+        if color_cells:
+            rgb = to_uint8_rgb(sub, colormap=self.colormap, vmin=self.vmin, vmax=self.vmax)
+            fills = [
+                [
+                    f"#{int(rgb[r, c, 0]):02X}{int(rgb[r, c, 1]):02X}{int(rgb[r, c, 2]):02X}"
+                    for c in range(kernel_cols)
+                ]
+                for r in range(kernel_rows)
+            ]
+        grid = IndexedGrid(
+            sub.tolist(),
+            pitch=cc.pitch,
+            size=size,
+            brackets=False,
+            renderer=renderer,
+            fills=fills,
+            value_format=value_format,
+        )
+        grid.move_to(cc.patch_center(row, col, kernel_rows, kernel_cols))
+        return grid
+
+    def update_values(self, new_data, *, pixel_scale=1):
+        """Return a replacement ImageMobject aligned identically to this raster."""
+        arr = np.asarray(new_data)
+        if arr.shape != self.data.shape:
+            raise ValueError("Updated array shape must match existing raster")
+        rgb = to_uint8_rgb(arr, colormap=self.colormap, vmin=self.vmin, vmax=self.vmax)
+        if pixel_scale > 1:
+            rgb = np.repeat(np.repeat(rgb, pixel_scale, axis=0), pixel_scale, axis=1)
+        replacement = ImageMobject(rgb)
+        replacement.set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])
+        replacement.stretch_to_fit_width(self.image.width)
+        replacement.stretch_to_fit_height(self.image.height)
+        replacement.move_to(self.image.get_center())
+        self.data = arr
+        return replacement
+
+
+class RasterStack(Group):
+    """Multi-channel (C, H, W) visual tensor stack with rigid separation along OUT."""
+
+    def __init__(
+        self,
+        values,
+        *,
+        pitch=0.35,
+        spacing=0.45,
+        colormap="sequential",
+        vmin=None,
+        vmax=None,
+        border_color="#8AA0BF",
+    ):
+        arr = np.asarray(values)
+        if arr.ndim != 3 or 0 in arr.shape or spacing <= 0:
+            raise ValueError("Expected non-empty (C, H, W) array and positive spacing")
+        super().__init__()
+        self.values = arr
+        count = arr.shape[0]
+        for idx in range(count):
+            plane = ImageRaster(
+                arr[idx],
+                pitch=pitch,
+                colormap=colormap,
+                vmin=vmin,
+                vmax=vmax,
+                border_color=border_color,
+                border_width=1.2,
+            )
+            plane.shift(OUT * ((count - 1) / 2.0 - idx) * spacing)
+            self.add(plane)
+
+    def separate(self, distance):
+        """Translate planes rigidly about stack center without changing scale."""
+        count = len(self)
+        return [
+            plane.animate.shift(OUT * ((count - 1) / 2.0 - idx) * distance)
+            for idx, plane in enumerate(self)
+        ]
+
+    def depth_order(self, camera_position):
+        """Return indices ordered back-to-front relative to a 3D camera position."""
+        cam = np.asarray(camera_position, dtype=float)
+        return sorted(
+            range(len(self)),
+            key=lambda i: float(np.linalg.norm(self[i].get_center() - cam)),
+            reverse=True,
+        )
+
+
+class ZoomLocator(Group):
+    """Compact overview minimap highlighting the active inspection patch."""
+
+    def __init__(self, raster, row, col, kernel_rows, kernel_cols, *, width=1.6, color=T.amber):
+        super().__init__()
+        scale = width / raster.coords.width
+        mini = ImageRaster(
+            raster.data,
+            pitch=raster.coords.pitch * scale,
+            colormap=raster.colormap,
+            vmin=raster.vmin,
+            vmax=raster.vmax,
+            border_color=T.muted,
+            border_width=1.2,
+        )
+        self.mini = mini
+        self.highlight = mini.patch_frame(
+            row, col, kernel_rows, kernel_cols, color=color, stroke_width=2.5
+        )
+        self.add(mini, self.highlight)
+
+    def move_focus(self, row, col, kernel_rows, kernel_cols):
+        cc = self.mini.current_coords()
+        w, h = cc.patch_size(kernel_rows, kernel_cols)
+        target = self.highlight.copy().stretch_to_fit_width(w).stretch_to_fit_height(h)
+        target.move_to(cc.patch_center(row, col, kernel_rows, kernel_cols))
+        return self.highlight.animate.become(target)
+
+
+class ColorbarScale(Group):
+    """Horizontal or vertical legend ramp matching a sequential or diverging colormap."""
+
+    def __init__(
+        self,
+        vmin,
+        vmax,
+        *,
+        mode="diverging",
+        length=2.4,
+        thickness=0.22,
+        horizontal=True,
+        title=None,
+        tick_size=18,
+    ):
+        super().__init__()
+        steps = np.linspace(vmin, vmax, 64)
+        arr = steps[None, :] if horizontal else steps[::-1, None]
+        rgb = to_uint8_rgb(arr, colormap=mode, vmin=vmin, vmax=vmax)
+        ramp = ImageMobject(rgb)
+        ramp.set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])
+        ramp.stretch_to_fit_width(length if horizontal else thickness)
+        ramp.stretch_to_fit_height(thickness if horizontal else length)
+        frame = Rectangle(
+            width=ramp.width,
+            height=ramp.height,
+            stroke_color=T.muted,
+            stroke_width=1.0,
+            fill_opacity=0,
+        )
+        self.add(ramp, frame)
+        ticks = VGroup()
+        positions = (
+            [(vmin, LEFT), ((vmin + vmax) / 2, None), (vmax, RIGHT)]
+            if horizontal
+            else [(vmin, DOWN), ((vmin + vmax) / 2, None), (vmax, UP)]
+        )
+        for val, side in positions:
+            txt = f"{int(val)}" if float(val).is_integer() else f"{val:.1f}"
+            lbl = label(txt, tick_size, T.muted, mono=True, limit=2.0)
+            if horizontal:
+                anchor = ramp.get_bottom() + DOWN * 0.2
+                if side is not None:
+                    anchor = anchor + side * (length / 2)
+            else:
+                anchor = ramp.get_right() + RIGHT * 0.36
+                if side is not None:
+                    anchor = anchor + side * (length / 2)
+            lbl.move_to(anchor)
+            ticks.add(lbl)
+        self.add(ticks)
+        if title:
+            caption = label(title, tick_size + 1, T.muted, limit=max(length, 2.2))
+            caption.next_to(ramp, UP, buff=0.14)
+            self.add(caption)

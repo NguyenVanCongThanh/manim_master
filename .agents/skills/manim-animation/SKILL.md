@@ -11,7 +11,7 @@ Use the upstream **manim** skill for general CE technique. Start with visual-dir
 
 - Write pure logic first. Compare results with an independent implementation. Bind every glyph to an index or identity, especially repeated digits. Keep full numerical precision through the final computation.
 - Use Scene for fixed diagrams, MovingCameraScene for purposeful tracking and ThreeDScene for actual depth. Preserve shared objects between beats. Keep legacy Lesson.page and rounded views for historical examples.
-- For matrix multiplication use [indexed choreography](references/matrices.md). For depth use [spatial direction](references/spatial.md). For general motion see [design](../../../docs/design-guidelines.md).
+- For matrix multiplication use [indexed choreography](references/matrices.md). For depth use [spatial direction](references/spatial.md). For Computer Vision scenes use [CV animation](references/computer-vision.md). For general motion see [design](../../../docs/design-guidelines.md).
 - Register independent groups at named checkpoints, add movement windows, then run preview and inspect. Watch transitions, fix the largest issue and verify the final separately.
 
 Study [the pilot](../../../projects/attention-dot-product/scene.py) for one row-to-cell operation. Never import an external codebase just to demonstrate it.

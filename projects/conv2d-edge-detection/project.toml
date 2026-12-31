@@ -1,0 +1,22 @@
+schema_version = 1
+[project]
+id = "conv2d-edge-detection"
+title = "How does Sobel detect vertical edges?"
+language = "en"
+engine = "manim"
+[manim]
+entrypoint = "scene.py"
+scene = "Main"
+[output]
+aspect_ratio = "16:9"
+[qa]
+duration = [32, 42]
+keyframes = [1.0, 4.2, 6.2, 9.5, 13.5, 16.5, 20.8, 25.0, 29.8, 34.8]
+[motion]
+"Zoom into edge patch" = [2.6, 5.4]
+"Copy patch to compute lane" = [5.4, 7.6]
+"Compute +28 edge response" = [7.6, 15.2]
+"Seat +28 in output" = [15.2, 17.8]
+"Flat region cancels to zero" = [17.8, 22.8]
+"Falling edge gives -15" = [22.8, 27.2]
+"Sweep full edge map" = [27.2, 32.6]

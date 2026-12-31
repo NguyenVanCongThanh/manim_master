@@ -49,7 +49,7 @@ def run(args):
             shutil.rmtree(cache)
         return str(cache)
     if cmd == "inspect":
-        return inspect(p, args.profile)
+        return inspect(p, args.profile, motion_stats=args.motion_stats)
     return str(render(p, args.profile))
 
 
@@ -64,6 +64,8 @@ def main():
             sub.add_argument(
                 "--profile", choices=PROFILES, default="final" if cmd == "render" else "preview"
             )
+        if cmd == "inspect":
+            sub.add_argument("--motion-stats", action="store_true")
         sub.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:

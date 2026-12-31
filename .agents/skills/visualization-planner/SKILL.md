@@ -11,4 +11,6 @@ Run doctor and list via uv run viz. Create a project with viz new. Use [the stor
 
 Example — A sorted row stays in place while each comparison shortens the search interval. Predict the surviving index before the result appears. See [search-window](../../../projects/search-window/storyboard.md).
 
+- For Computer Vision topics, read [CV planning](references/computer-vision.md).
+
 Check continuity, numerical meaning, reading time and the proposed output. Write the storyboard before editing scene code.

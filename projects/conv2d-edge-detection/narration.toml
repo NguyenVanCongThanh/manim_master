@@ -1,0 +1,59 @@
+[[cues]]
+id = "open"
+start = 0.3
+end = 2.6
+text = "Where does brightness jump left to right?"
+
+[[cues]]
+id = "zoom"
+start = 2.8
+end = 5.4
+text = "Zoom in: each pixel holds one intensity value."
+
+[[cues]]
+id = "kernel"
+start = 5.7
+end = 8.0
+text = "Pair the 3x3 patch copy with Sobel Gx."
+
+[[cues]]
+id = "products"
+start = 8.4
+end = 13.0
+text = "Multiply matching positions: negative left, positive right."
+
+[[cues]]
+id = "sum-pos"
+start = 13.2
+end = 15.6
+text = "Column sums give +28, a strong rising edge."
+
+[[cues]]
+id = "seat-pos"
+start = 15.8
+end = 18.0
+text = "Write +28 into output cell (4, 4)."
+
+[[cues]]
+id = "flat"
+start = 18.4
+end = 22.8
+text = "On a flat region, equal intensities cancel to zero."
+
+[[cues]]
+id = "falling"
+start = 23.2
+end = 27.2
+text = "When brightness drops left to right, the score turns -15."
+
+[[cues]]
+id = "sweep"
+start = 27.6
+end = 32.4
+text = "Repeat everywhere: one kernel reveals every vertical edge."
+
+[[cues]]
+id = "close"
+start = 32.8
+end = 36.2
+text = "Orange marks rising edges, blue falling edges, dark is flat."

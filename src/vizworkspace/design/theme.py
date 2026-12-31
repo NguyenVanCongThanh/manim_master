@@ -30,6 +30,14 @@ def label(value, size=26, color=T.white, *, bold=False, mono=False, limit=12, th
         color=color,
         disable_ligatures=True,
     )
-    if obj.width > limit:
+    natural_width = obj.width
+    if natural_width > limit:
+        scale_factor = limit / natural_width
         obj.scale_to_fit_width(limit)
+        obj._viz_shrunk = {
+            "text": str(value)[:48],
+            "from_size": size,
+            "scale": round(scale_factor, 3),
+            "effective_size": round(size * scale_factor, 1),
+        }
     return obj

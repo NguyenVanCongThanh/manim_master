@@ -12,7 +12,7 @@ Choose moments of highest density and add operation windows in project.toml. Sec
 "Change the key" = [13.55, 14.43]
 ```
 
-Inspect adds departure, midpoint and arrival frames. Use extra keyframes for nonlinear extrema. Open review.html locally. Watch once at normal speed, then use the named half-speed loops. Select Play from start to clear the loop. For more samples, review the upstream helper and optionally run it on trusted local material.
+Inspect adds departure, midpoint and arrival frames. When a project contains `narration.toml`, `viz check`, `viz render`, and `viz inspect` validate cues, export `subtitles.srt` and `subtitles.vtt`, and mux optional `[audio]` tracks or per-cue clips inside staging before probing A/V duration parity. When more than 16 sample frames are extracted, contact sheets paginate automatically as `contact-sheet-01.png`, `contact-sheet-02.png`, and so on (keeping `contact-sheet.png` as page 1). Pass `--motion-stats` to `viz inspect` to include an informational near-still interval list — reading pauses are expected, so never optimize toward a percentage target. Open review.html locally. Watch once at normal speed, then use the named loops, speed buttons (`0.25x`, `0.5x`, `1x`), subtitles, and keyboard shortcuts (`Space`, `ArrowLeft`/`ArrowRight`, `[`/`]`). Select Play from start to clear the loop. For more samples, review the upstream helper and optionally run it on trusted local material.
 
 ```sh
 uv run python ~/.agents/skills/manim/scripts/video_inspection.py outputs/projects/attention-dot-product/final/video.mp4 --around 12.5 --radius 0.6 --samples 7 --preview-width 360 --output outputs/overhaul/transfer
