@@ -12,7 +12,7 @@ The IDE agent owns evidence, storyboarding, implementation and review. cli.py di
 
 Use one entry scene with smaller methods, logic.py for computation and separate visual modules where needed. Group by conceptual identity. The template uses native Scene. The legacy Lesson API remains compatible.
 
-Each profile under outputs/{projects,examples}/ID contains an MP4, manifest and optional layout checkpoints. inspect adds technical.json, frames, thumbnail, contact sheet and review files. Cache and logs are per project. Run one writer per project/profile. The runner backs up the prior profile before promoting a staged result. On a failed rename it attempts restoration.
+Each profile under outputs/projects/ID contains an MP4, manifest and optional layout checkpoints. inspect adds technical.json, frames, thumbnail and contact sheet(s) (paginated `contact-sheet-01.png`, ... when >16 frames, without duplicating page 1). Run `uv run viz view` to open the single loopback-only shared viewer across all rendered projects and profiles. Cache and logs are per project. Run one writer per project/profile. The runner backs up the prior profile before promoting a staged result. On a failed rename it attempts restoration.
 
 A manifest identifies the video, source digest, lockfile, engine, time and Git HEAD when present. The source hash covers src, assets, project files other than Markdown and bytecode, uv.lock and manim.cfg. It intentionally invalidates old inspections on shared library changes. Compare archived media with the original source revision rather than editing its manifest. Keep published evidence separately before rendering again.
 

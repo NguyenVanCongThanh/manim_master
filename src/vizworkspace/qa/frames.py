@@ -35,6 +35,9 @@ def extract(video, times, duration, fps, *, stats=None):
     previous = None
     for old_page in video.parent.glob("contact-sheet-*.png"):
         old_page.unlink()
+    single_sheet = video.parent / "contact-sheet.png"
+    if len(marks) > MAX_SHEET_TILES and single_sheet.exists():
+        single_sheet.unlink()
 
     def samples(frames):
         nonlocal previous, index
@@ -51,10 +54,10 @@ def extract(video, times, duration, fps, *, stats=None):
                 index += 1
                 if len(tiles) == MAX_SHEET_TILES or index == len(marks):
                     page = (index - 1) // MAX_SHEET_TILES + 1
-                    if page == 1:
-                        _render_sheet(tiles, video.parent / "contact-sheet.png")
                     if len(marks) > MAX_SHEET_TILES:
                         _render_sheet(tiles, video.parent / f"contact-sheet-{page:02}.png")
+                    else:
+                        _render_sheet(tiles, single_sheet)
                     tiles.clear()
             yield frame
 

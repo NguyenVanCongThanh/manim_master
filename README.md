@@ -7,12 +7,12 @@ Read the [implementation report](docs/motion-overhaul.md) for the comparison, re
 
 | Project | What to follow | Local output after render |
 |---|---|---|
-| [One attention score](projects/attention-dot-product/README.md) | A row and column become two products and one score | [Movie](outputs/projects/attention-dot-product/final/video.mp4) · [Review](outputs/projects/attention-dot-product/final/review.html) |
-| [Tensor slice](projects/tensor-slice/README.md) | A camera tilt reveals a second plane | [Movie](outputs/projects/tensor-slice/final/video.mp4) · [Review](outputs/projects/tensor-slice/final/review.html) |
-| [Search window](projects/search-window/README.md) | A shrinking interval retains fixed indices | [Movie](outputs/projects/search-window/final/video.mp4) · [Review](outputs/projects/search-window/final/review.html) |
-| [Render journey](projects/render-journey/README.md) | Follow a candidate file through a failed check and a retry | [Movie](outputs/projects/render-journey/final/video.mp4) · [Review](outputs/projects/render-journey/final/review.html) |
+| [One attention score](projects/attention-dot-product/README.md) | A row and column become two products and one score | [Movie](outputs/projects/attention-dot-product/final/video.mp4) |
+| [Tensor slice](projects/tensor-slice/README.md) | A camera tilt reveals a second plane | [Movie](outputs/projects/tensor-slice/final/video.mp4) |
+| [Search window](projects/search-window/README.md) | A shrinking interval retains fixed indices | [Movie](outputs/projects/search-window/final/video.mp4) |
+| [Render journey](projects/render-journey/README.md) | Follow a candidate file through a failed check and a retry | [Movie](outputs/projects/render-journey/final/video.mp4) |
 
-The legacy Vietnamese examples were removed from the working tree after being superseded by the projects above (still recoverable from Git revision `ea8d445`). Generated media in outputs/ is ignored by Git. Local links to movies and evidence require an existing render or the delivery archive.
+Run `uv run viz view` to browse all rendered movies, loops, sheets and subtitles in one local viewer. The legacy Vietnamese examples were removed from the working tree after being superseded by the projects above (still recoverable from Git revision `ea8d445`). Generated media in outputs/ is ignored by Git. Local links to movies and evidence require an existing render or the delivery archive.
 
 ## Start
 
@@ -35,7 +35,7 @@ To start from scratch use `uv run viz new merge-sort`. Or ask your IDE agent to 
 
 ## Guides
 
-[Workflow](docs/workflow.md) · [Agent setup](docs/agent-integration.md) · [Architecture](docs/architecture.md) · [Components](docs/component-catalog.md) · [Design](docs/design-guidelines.md) · [QA](docs/quality-assurance.md) · [Reading code](docs/source-analysis.md) · [Engine choice](docs/engine-selection.md) · [Troubleshooting](docs/troubleshooting.md) · [Dependencies](docs/dependency-notes.md) · [Original audit](docs/visual-quality-audit.md)
+[Workflow](docs/workflow.md) · [Agent setup](docs/agent-integration.md) · [Architecture](docs/architecture.md) · [Components](docs/component-catalog.md) · [Design](docs/design-guidelines.md) · [QA](docs/quality-assurance.md) · [Reading code](docs/source-analysis.md) · [Engine choice](docs/engine-selection.md) · [Troubleshooting](docs/troubleshooting.md) · [Dependencies](docs/dependency-notes.md)
 
 Run `uv run ruff check .`, `uv run ruff format --check .` and `uv run pytest` before changing the library release. The examples use generated geometry and text without music or narration. No repository-wide publishing license has been selected.
 

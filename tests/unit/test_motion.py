@@ -8,7 +8,8 @@ from vizworkspace.components.math.grid import IndexedGrid
 from vizworkspace.components.math.tensor import TensorStack
 from vizworkspace.core.paths import ROOT
 from vizworkspace.qa.checkpoints import checkpoint
-from vizworkspace.qa.motion import player, sample_times
+from vizworkspace.qa.motion import VIEWER_JS, sample_times
+from vizworkspace.qa.viewer import create_server, discover_videos
 
 
 def test_indexed_cells(tmp_path):
@@ -68,14 +69,63 @@ def test_pilot_and_asymmetric_inputs():
         np.testing.assert_equal(actual, a @ b.T)
 
 
-def test_events_and_player(tmp_path):
+def test_events_and_viewer(tmp_path):
+    import json
+    import threading
+    import urllib.error
+    import urllib.request
+
     events = {"<test>": [1, 3]}
     assert sample_times(events, 4) == {1, 2, 3}
     with pytest.raises(ValueError):
         sample_times(events, 3)
-    player(tmp_path, events, "123")
-    html = (tmp_path / "review.html").read_text()
-    assert "&lt;test&gt;" in html and "video.mp4" in html and "123" in html
+
+    prof = tmp_path / "outputs" / "projects" / "demo-clip" / "final"
+    prof.mkdir(parents=True)
+    (prof / "video.mp4").write_bytes(b"0123456789abcdef")
+    (prof / "technical.json").write_text(
+        json.dumps(
+            {
+                "width": 1920,
+                "height": 1080,
+                "fps": 60,
+                "duration": 4.0,
+                "sha256": "abc123",
+                "motion": events,
+                "sheets": ["contact-sheet.png"],
+                "language": "en",
+            }
+        )
+    )
+    (prof / "contact-sheet.png").write_bytes(b"png")
+    items = discover_videos(tmp_path)
+    assert len(items) == 1 and items[0]["project"] == "demo-clip"
+    assert "innerHTML" not in VIEWER_JS
+
+    server = create_server(0, root=tmp_path)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    try:
+        with urllib.request.urlopen(f"{base}/") as resp:
+            assert "default-src 'self'" in resp.headers["Content-Security-Policy"]
+            assert resp.headers["X-Frame-Options"] == "DENY"
+            assert "/viewer.js" in resp.read().decode()
+        with urllib.request.urlopen(f"{base}/api/videos") as resp:
+            assert json.loads(resp.read().decode())[0]["motion"] == events
+        req = urllib.request.Request(
+            f"{base}/media/demo-clip/final/video.mp4", headers={"Range": "bytes=2-5"}
+        )
+        with urllib.request.urlopen(req) as resp:
+            assert resp.status == 206
+            assert resp.read() == b"2345"
+        with pytest.raises(urllib.error.HTTPError) as exc:
+            urllib.request.urlopen(f"{base}/media/demo-clip/final/../final/video.mp4")
+        assert exc.value.code == 404
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
 
 
 def test_camera_bounds(tmp_path, monkeypatch):

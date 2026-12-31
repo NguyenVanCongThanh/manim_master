@@ -60,9 +60,6 @@ def load(name):
         for node in ast.parse(entry.read_text()).body
     ):
         raise ValueError(f"Missing scene {scene}")
-    for doc in ("README", "research", "storyboard", "review"):
-        if not (path / f"{doc}.md").read_text().strip():
-            raise ValueError(f"Empty {doc}")
     qa = data["qa"]
     times = qa["keyframes"]
     low, high = qa["duration"]

@@ -1,6 +1,6 @@
 # Motion design implementation
 
-The [audit and roadmap](visual-quality-audit.md) identified a jump from operands to answers in the legacy `examples/self-attention/scene.py` (revision `2acc0f7`). Four English short films now demonstrate different ways to show what changes. The legacy Vietnamese examples were later removed from the working tree (preserved in Git history through `ea8d445`). The [baseline checksums](../outputs/overhaul/baseline.sha256) and [original source archive](../outputs/overhaul/original.tar) correspond to the workspace before this change at `2acc0f7`. Use that revision when reproducing the legacy renders. The CLI fingerprints shared source code as well as scenes.
+The archived audit and roadmap (`docs/visual-quality-audit.md` at Git revision `ea8d445`) identified a jump from operands to answers in the legacy `examples/self-attention/scene.py` (revision `2acc0f7`). Four English short films now demonstrate different ways to show what changes. The legacy Vietnamese examples were later removed from the working tree (preserved in Git history through `ea8d445`). The [baseline checksums](../outputs/overhaul/baseline.sha256) and [original source archive](../outputs/overhaul/original.tar) correspond to the workspace before this change at `2acc0f7`. Use that revision when reproducing the legacy renders. The CLI fingerprints shared source code as well as scenes.
 
 ## Follow one score
 

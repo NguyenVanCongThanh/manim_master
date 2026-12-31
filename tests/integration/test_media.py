@@ -103,6 +103,7 @@ audio = "c2.wav"
     extract(muxed, marks, info["duration"], info["fps"])
     sheets = list_sheets(tmp_path)
     assert len(sheets) == 2 and sheets[0] == "contact-sheet-01.png"
+    assert not (tmp_path / "contact-sheet.png").exists()
     diag = near_still_report(muxed)
     assert diag["frames_decoded"] > 0 and diag["intervals"]
 
@@ -197,4 +198,6 @@ def test_audio_only_and_subtitle_only(demo):
         assert ("audio" in report) == has_audio
         assert report["motion_stats"]["frames_decoded"] > 0
         assert (out / "subtitles.vtt").exists() != has_audio
-        assert ("data:text/vtt" in (out / "review.html").read_text()) != has_audio
+        assert not (out / "review.html").exists()
+        assert not (out / "review.md").exists()
+        assert report["language"] == "en"

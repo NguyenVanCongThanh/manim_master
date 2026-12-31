@@ -29,4 +29,4 @@ The CLI falls back to .native/env/bin for FFmpeg and ffprobe. Rebuild native bin
 
 ## Media support
 
-Use Ubuntu or WSL2 with local POSIX file locking. Confirm `uv run viz doctor` finds FFmpeg and ffprobe before rendering [optional narration](workflow.md#narration). Audio requires an AAC encoder. Video-only projects need no recordings or speech service. Open the generated review.html in a local browser.
+Use Ubuntu or WSL2 with local POSIX file locking. Confirm `uv run viz doctor` finds FFmpeg and ffprobe before rendering [optional narration](workflow.md#narration). Audio requires an AAC encoder. Video-only projects need no recordings or speech service. Run `uv run viz view` to browse rendered videos in a local browser.

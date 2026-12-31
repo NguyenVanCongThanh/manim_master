@@ -5,7 +5,7 @@ from vizworkspace.core.manifest import digest, source_hash, write
 from vizworkspace.core.narration import validate_duration
 
 from .frames import extract, list_sheets
-from .motion import player, sample_times
+from .motion import sample_times
 from .narration import load_narration, write_subtitles
 from .probe import probe
 
@@ -46,22 +46,8 @@ def inspect(p, profile, *, motion_stats=False):
         data["narration"] = {"mode": "none"}
     if motion_stats:
         data["motion_stats"] = stats
-    player(
-        out,
-        p.events,
-        sha,
-        subtitles=has_subtitles,
-        sheets=sheets,
-        fps=data["fps"],
-        language=p.language,
-    )
     layout = out / "layout.json"
     data["layout"] = json.loads(layout.read_text()) if layout.exists() else None
-    data.update(technical="Passed", sha256=sha)
+    data.update(technical="Passed", sha256=sha, language=p.language)
     write(out / "technical.json", data)
-    review = out / "review.md"
-    if not review.exists() or sha not in review.read_text():
-        review.write_text(
-            f"# {p.path.name} · {profile}\n\nSHA-256 `{sha}`\n\nTechnical: Passed\n\nVisual: Unverified\n\nMotion: Unverified\n\nContent: Unverified\n"
-        )
     return data

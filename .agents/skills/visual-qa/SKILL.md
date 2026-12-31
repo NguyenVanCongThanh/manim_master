@@ -5,7 +5,7 @@ description: Inspect preview and final Manim videos for movement, spatial clarit
 
 # Review the movie
 
-Follow [QA](../../../docs/quality-assurance.md). Run viz inspect on the correct profile. Match the source and video hashes. Open review.html locally, watch at normal speed and replay the most difficult transitions. Inspect frames separately at delivery width.
+Follow [QA](../../../docs/quality-assurance.md). Run viz inspect on the correct profile. Match the source and video hashes. Open the shared viewer with `uv run viz view`, watch at normal speed and replay the most difficult transitions. Inspect frames separately at delivery width.
 
 Check object identity before and after transitions, copy semantics, actual arrival times, camera extrema, 3D depth order, type and factual claims. For additional transition samples use the upstream manim video inspection helper after reviewing its code. Never equate a successful render or still image with verified motion.
 

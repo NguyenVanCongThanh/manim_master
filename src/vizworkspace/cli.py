@@ -41,6 +41,10 @@ def run(args):
         ]
     if cmd == "new":
         return str(create(args.name))
+    if cmd == "view":
+        from .qa.viewer import serve
+
+        return serve(args.port, open_browser=not args.no_open)
     p = load(args.name)
     if cmd == "check":
         return {"project": p.path.name, "scene": p.scene, "valid": True}
@@ -58,10 +62,13 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(prog="viz")
     commands = parser.add_subparsers(dest="command", required=True)
-    for cmd in ("doctor", "list", "new", "check", "preview", "inspect", "render", "clean"):
+    for cmd in ("doctor", "list", "view", "new", "check", "preview", "inspect", "render", "clean"):
         sub = commands.add_parser(cmd)
-        if cmd not in ("doctor", "list"):
+        if cmd not in ("doctor", "list", "view"):
             sub.add_argument("name")
+        if cmd == "view":
+            sub.add_argument("--port", type=int, default=8765)
+            sub.add_argument("--no-open", action="store_true")
         if cmd in ("preview", "inspect", "render"):
             sub.add_argument(
                 "--profile", choices=PROFILES, default="final" if cmd == "render" else "preview"
