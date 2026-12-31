@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       full:
-        description: Render all three full examples
+        description: Render examples and motion studies
         type: boolean
         default: false
 permissions:
@@ -31,7 +31,8 @@ jobs:
       - name: Full production renders
         if: github.event_name == 'workflow_dispatch' && inputs.full
         run: |
-          for project in examples/*; do
+          for project in examples/* projects/*; do
+            test -f "$project/project.toml" || continue
             uv run viz render "$project"
             uv run viz inspect "$project" --profile final
           done
@@ -39,4 +40,6 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.full
         with:
           name: videos-for-review
-          path: outputs/examples/*/final/
+          path: |
+            outputs/examples/*/final/
+            outputs/projects/*/final/

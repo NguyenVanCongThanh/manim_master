@@ -1,6 +1,6 @@
-# Cài đặt trên Ubuntu và WSL2
+# Ubuntu and WSL2 setup
 
-Dùng filesystem Linux, mở terminal tại thư mục gốc. Cài [uv](https://docs.astral.sh/uv/getting-started/installation/) và các thư viện hệ thống.
+Work in a Linux filesystem. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run from the root.
 
 ```sh
 sudo apt update
@@ -11,11 +11,11 @@ uv run viz doctor --json
 uv run pytest tests/render
 ```
 
-Bài test render tạo video 4 giây, giải mã, trích ảnh và kiểm tra metadata. Mở preview một bài mẫu để kiểm tra dấu tiếng Việt bằng mắt.
+The smoke test projects coordinates onto a point, encodes a short clip and checks stream, frames and metadata. Review a full preview for type and pacing.
 
-## Khi không có sudo
+## Without sudo
 
-Nếu máy đã có compiler, font, TeX, zlib và [micromamba](https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html), tạo môi trường native riêng. Cách sau dành cho Linux x86-64. Đặt micromamba trên PATH hoặc gọi bằng đường dẫn của nó.
+On Linux x86-64 with compiler, system fonts, TeX and [micromamba](https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html), a private prefix is also possible. Skip creation if the workspace already has working native libraries.
 
 ```sh
 micromamba create -y --override-channels -c conda-forge -p "$PWD/.native/env" cairo pango glib zlib freetype pkg-config 'ffmpeg=7'
@@ -25,4 +25,4 @@ uv sync --locked
 uv run viz doctor
 ```
 
-CLI tự tìm ffmpeg và ffprobe trong .native/env/bin khi PATH thiếu. Không di chuyển thư mục native sau khi build. Nếu đổi vị trí, tạo lại môi trường và build lại pycairo, manimpango. uv.lock chỉ khóa dependency Python.
+The CLI falls back to .native/env/bin for FFmpeg and ffprobe. Rebuild native bindings if the prefix moves. uv.lock pins Python dependencies only.

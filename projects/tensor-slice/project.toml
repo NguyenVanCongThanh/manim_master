@@ -1,0 +1,20 @@
+schema_version = 1
+[project]
+id = "tensor-slice"
+title = "Which plane is T[1]?"
+language = "en"
+engine = "manim"
+[manim]
+entrypoint = "scene.py"
+scene = "Main"
+[output]
+aspect_ratio = "16:9"
+[qa]
+duration = [15,23]
+keyframes = [0.5,1.7,3,4.5,6,7.5,9,10.5,12,13,15]
+[motion]
+"Tilt to expose depth" = [1.7,3.9]
+"Separate planes" = [3.9,5.4]
+"Orbit the stack" = [5.4,7.4]
+"Isolate plane one" = [8.0,11.9]
+"Extract the entry" = [16.85,18.05]

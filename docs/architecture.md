@@ -1,17 +1,17 @@
-# Kiến trúc
+# Architecture
 
 ```mermaid
 flowchart LR
-  Request --> Agent --> Research --> Storyboard --> Scene
-  Components --> Scene
-  Scene --> CLI --> Runner --> Manim --> Video
-  Video --> Probe --> Frames --> Agent
+ Request --> Agent --> Evidence --> Storyboard --> Scene
+ Components --> Scene
+ Scene --> CLI --> Runner --> Manim --> Movie
+ Movie --> Probe --> Frames --> Review --> Agent
 ```
 
-Trong src/vizworkspace, cli.py phân lệnh, core quản lý ID, metadata và manifest. engines/manim chạy Python subprocess trong thư mục gốc. components dùng design cho hình ảnh và chuyển động. qa kiểm tra stream, frame và bố cục. Agent trong IDE tự điều phối phần cần suy luận.
+The IDE agent owns evidence, storyboarding, implementation and review. cli.py dispatches commands. core loads project metadata and builds an output manifest. engines/manim stages subprocess output and checks it before promotion. components provides independent grids, algorithm views and tensor planes. design holds font and color roles. qa handles decoding, presentation timestamps, projection checks and a local player.
 
-Dữ liệu thuật toán ở logic.py, mobject ở components hoặc visuals.py riêng, thứ tự chuyển động ở scene.py. Không đặt logic kiến thức vào CLI. Mỗi project khai báo một Scene. Phân đoạn dài bằng method và giữ lại object xuyên suốt nếu có thể.
+Use one entry scene with smaller methods, logic.py for computation and separate visual modules where needed. Group by conceptual identity. The template uses native Scene. The legacy Lesson API remains compatible.
 
-Đầu ra ở outputs/{examples,projects}/<id>/<profile> gồm video, manifest và layout nếu dùng Lesson. inspect thêm technical.json, frames, thumbnail.png, contact-sheet.png và review.md. Thư mục logs và cache dùng chung giữa các lần chạy của project, tách theo profile. Giữ một tiến trình render cho mỗi cặp project và profile.
+Each profile under outputs/{projects,examples}/ID contains an MP4, manifest and optional layout checkpoints. inspect adds technical.json, frames, thumbnail, contact sheet and review files. Cache and logs are per project. Run one writer per project/profile. The runner backs up the prior profile before promoting a staged result. On a failed rename it attempts restoration.
 
-Manifest lưu SHA-256 video, nguồn, uv.lock, phiên bản Manim, thời điểm UTC và Git HEAD nếu có. Hash nguồn gồm src, assets, file dự án ngoài Markdown, uv.lock và manim.cfg. Nếu thay đổi kịch bản bằng văn bản, tự đối chiếu lại nội dung. Khi phát hành, lưu bản được duyệt riêng theo tag hoặc checksum trước khi render lại.
+A manifest identifies the video, source digest, lockfile, engine, time and Git HEAD when present. The source hash covers src, assets, project files other than Markdown and bytecode, uv.lock and manim.cfg. It intentionally invalidates old inspections on shared library changes. Compare archived media with the original source revision rather than editing its manifest. Keep published evidence separately before rendering again.

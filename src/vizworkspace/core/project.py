@@ -32,6 +32,7 @@ class Project:
     scene: str
     times: list
     duration: list
+    events: dict
 
 
 def load(name):
@@ -68,4 +69,10 @@ def load(name):
     out = ROOT / "outputs" / parts[0] / path.name
     if out.resolve() != out:
         raise ValueError("Output path cannot be a symlink")
-    return Project(path, out, entry, scene, times, [low, high])
+    from vizworkspace.qa.motion import sample_times
+
+    events = data.get("motion", {})
+    if not isinstance(events, dict):
+        raise TypeError("Expected a motion table")
+    sample_times(events, high)
+    return Project(path, out, entry, scene, times, [low, high], events)

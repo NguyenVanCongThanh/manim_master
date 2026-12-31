@@ -1,14 +1,17 @@
 ---
 name: manim-animation
-description: Implement or debug Manim Community scenes and reusable components in this workspace.
+description: Build and debug continuous educational Manim CE scenes in this repository. Use for project structure, numerical correspondence, reusable components and rendering.
 ---
 
-# manim-animation
+# Direct the operation
 
-Run doctor and check the project. Read the storyboard, reuse the catalog, then implement pure state transitions and a Lesson scene. Use Pango for Vietnamese and MathTex for symbols. Set keyframe times and duration. Run check, preview and inspect. Verify accents, alignment and timing against the storyboard.
+Read the storyboard and [catalog](../../../docs/component-catalog.md). Run `uv run viz doctor` and `uv run viz check projects/ID`. Use English unless explicitly asked otherwise.
 
-## Example
+Use the upstream **manim** skill for general CE technique. Start with visual-direction.md. Read animation-recipes.md for transfers or continuous state, animations.md for transform ownership, mobjects.md for type, advanced.md for camera work and aesthetic-refinement.md for review. See [integration and fallback](../../../docs/agent-integration.md). Keep local conventions here.
 
-For attention, calculate Q, K and V in logic.py before building MatrixView. Use examples/self-attention/scene.py for row highlights.
+- Write pure logic first. Compare results with an independent implementation. Bind every glyph to an index or identity, especially repeated digits. Keep full numerical precision through the final computation.
+- Use Scene for fixed diagrams, MovingCameraScene for purposeful tracking and ThreeDScene for actual depth. Preserve shared objects between beats. Keep legacy Lesson.page and rounded views for historical examples.
+- For matrix multiplication use [indexed choreography](references/matrices.md). For depth use [spatial direction](references/spatial.md). For general motion see [design](../../../docs/design-guidelines.md).
+- Register independent groups at named checkpoints, add movement windows, then run preview and inspect. Watch transitions, fix the largest issue and verify the final separately.
 
-Read [workspace guidance](references/guide.md) for details. Run commands from the repository root.
+Study [the pilot](../../../projects/attention-dot-product/scene.py) for one row-to-cell operation. Never import an external codebase just to demonstrate it.

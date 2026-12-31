@@ -1,17 +1,31 @@
-# Đánh giá chất lượng
+# Reviewing motion
 
-## Kỹ thuật
+## Technical evidence
 
-Chạy viz inspect sau mỗi render. So khớp hash, ffprobe, giải mã FFmpeg, timestamp PyAV, thời lượng, fps, kích thước và keyframe. Đọc technical.json và layout.json. Mỗi checkpoint của Lesson kiểm tra bounding box giữa các nhóm ngang cấp. Đặt overlay chủ đích trong cùng một nhóm. Phép kiểm tra này bỏ qua va chạm bên trong nhóm, chuyển động giữa checkpoint và camera tùy chỉnh.
+Run check, render and inspect on the same profile. Inspect verifies the video and source hashes, probes dimensions, frame rate and duration, decodes with FFmpeg and samples by timestamps using PyAV. See technical.json. It records successful technical checks only. The contact sheet and full PNGs live beside video.mp4.
 
-## Hình ảnh
+Choose moments of highest density and add operation windows in project.toml. Seconds start at zero. Endpoints must be strictly inside the rendered duration.
 
-Xem contact-sheet.png rồi mở PNG gốc để kiểm tra clipping, chữ Việt, độ tương phản, biểu thức và thứ tự nét. Xem chuyển động, đặc biệt trước và sau mỗi biến đổi. Nếu chỉ đọc được ảnh, lấy thêm chuỗi frame liên tiếp và ghi rõ giới hạn. Thiếu khả năng xem ảnh thì ghi Unverified.
+```toml
+[motion]
+"Carry the sum" = [11.9, 13.3]
+"Change the key" = [13.55, 14.43]
+```
 
-## Nội dung
+Inspect adds departure, midpoint and arrival frames. Use extra keyframes for nonlinear extrema. Open review.html locally. Watch once at normal speed, then use the named half-speed loops. Select Play from start to clear the loop. For more samples, review the upstream helper and optionally run it on trusted local material.
 
-Đối chiếu từng claim với nguồn, tính lại ví dụ số, kích thước tensor hoặc thứ tự gọi. Kiểm tra điều kiện dừng và trường hợp biên. Ghi rõ giản lược và các đường đi chưa kiểm chứng.
+```sh
+uv run python ~/.agents/skills/manim/scripts/video_inspection.py outputs/projects/attention-dot-product/final/video.mp4 --around 12.5 --radius 0.6 --samples 7 --preview-width 360 --output outputs/overhaul/transfer
+```
 
-## Vòng sửa
+## Visual and motion checks
 
-Ghi mốc thời gian, vấn đề, nguyên nhân, sửa đổi và bằng chứng kiểm tra lại. Với cảnh báo có chủ đích ghi lý do. Sau ba lần không giải quyết được cùng một vấn đề, dừng và ghi blocker. Sau khi preview đạt, chạy render rồi inspect --profile final. Chỉ ghi Passed cho phần đã kiểm tra. Ghi hash video trong review.md của dự án và trong thư mục profile. Việc thay đổi source hoặc video yêu cầu render và review lại.
+Look for accidental overlaps, silent text shrinking, early answers, disappearing identities, ambiguous transfers and false values during travel. Pause before the reveal and predict the next state. Check reading time and changes in velocity. At camera extremes verify labels, occlusion, aspect and dimension preservation. Use checkpoint with named independent groups. The camera check uses projected control-point bounds at explicit poses, so it can miss clipping between samples and overlaps within one group. Treat flags as review requests. A motion score cannot replace actual viewing.
+
+## Numerical and source checks
+
+Compare computed values with an independent implementation. Check axes, units, indices, normalization, conditions and source claims. Separate deductions from observed execution. Do not certify a private or unseen runtime path.
+
+## Revision
+
+Preserve the original first. Log the largest issue, timestamp, change, before and after poses and movie SHA-256. After three failed fixes on the same issue, document the blocker. Check the exact final again. Keep technical, visual, motion and content verdicts separate in project review.md. State unavailable checks as unverified. A decoded stream alone says nothing about pacing.

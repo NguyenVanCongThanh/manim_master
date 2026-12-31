@@ -1,14 +1,12 @@
 ---
 name: visual-qa
-description: Inspect preview or final animation artifacts and refine layout, pacing and factual correctness.
+description: Inspect preview and final Manim videos for movement, spatial clarity, projected overlap and factual correctness. Record evidence and refine.
 ---
 
-# visual-qa
+# Review the movie
 
-Run viz inspect for the exact profile. Check the manifest and timestamped frames, then examine transitions and verify claims independently. Record findings and fixes by timestamp and SHA-256. Re-render changed scenes. Leave unavailable checks unverified and avoid repeating a failed fix more than three times.
+Follow [QA](../../../docs/quality-assurance.md). Run viz inspect on the correct profile. Match the source and video hashes. Open review.html locally, watch at normal speed and replay the most difficult transitions. Inspect frames separately at delivery width.
 
-## Example
+Check object identity before and after transitions, copy semantics, actual arrival times, camera extrema, 3D depth order, type and factual claims. For additional transition samples use the upstream manim video inspection helper after reviewing its code. Never equate a successful render or still image with verified motion.
 
-For coincident pointers compare examples/binary-search at 24 seconds with its trace. Check both the combined pointer and the index. Inspect the final version again.
-
-Read [workspace guidance](references/guide.md) for details. Run commands from the repository root.
+For example, in tensor-slice check that 0–11 are in front at the opening and that 18 comes from the second plane. Save the original and matched revised moments. Prioritize the largest communication problem. Fix and rerender. After three failed fixes of the same issue document the blocker. Mark unavailable checks unverified. Repeat against the final MP4.

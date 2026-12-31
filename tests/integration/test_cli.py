@@ -101,8 +101,12 @@ def test_entry_cannot_escape_project(demo):
 def test_docs_links():
     import re
 
-    for folder in (ROOT / ".agents", ROOT / "docs", ROOT / "examples"):
+    for folder in (ROOT / ".agents", ROOT / "docs", ROOT / "examples", ROOT / "projects"):
         for file in folder.rglob("*.md"):
             for link in re.findall(r"\]\(([^)]+)\)", file.read_text()):
                 if not link.startswith(("https://", "http://", "#")):
-                    assert (file.parent / link.split("#")[0]).exists(), (file, link)
+                    target = (file.parent / link.split("#")[0]).resolve()
+                    if target.is_relative_to(ROOT / "outputs"):
+                        # Render artifacts are intentionally absent in a fresh checkout.
+                        continue
+                    assert target.exists(), (file, link)

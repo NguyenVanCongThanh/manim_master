@@ -2,7 +2,7 @@ schema_version = 1
 [project]
 id = "PROJECT-ID"
 title = "PROJECT-ID"
-language = "vi"
+language = "en"
 engine = "manim"
 [manim]
 entrypoint = "scene.py"
@@ -12,3 +12,6 @@ aspect_ratio = "16:9"
 [qa]
 keyframes = [2.0]
 duration = [3, 5]
+
+[motion]
+"Project onto the point" = [0.5,2.0]

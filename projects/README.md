@@ -1,3 +1,3 @@
-# Dự án cá nhân
+# Projects
 
-Dùng `uv run viz new ten-du-an`. Đặt mã nguồn và tài liệu ở đây. Video nằm trong `outputs/projects/`.
+Start with `uv run viz new project-id`. Keep source, evidence, storyboards and review records here. Generated artifacts live under outputs/projects/. Use English by default.

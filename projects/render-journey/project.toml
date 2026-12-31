@@ -1,0 +1,20 @@
+schema_version = 1
+[project]
+id = "render-journey"
+title = "When is a render safe to publish?"
+language = "en"
+engine = "manim"
+[manim]
+entrypoint = "scene.py"
+scene = "Main"
+[output]
+aspect_ratio = "16:9"
+[qa]
+duration = [17,25]
+keyframes = [1,3,5,7,9,11,13,15,17]
+[motion]
+"Check the candidate" = [4.85,6.15]
+"Restore context" = [8.2,9.6]
+"Retry" = [10.6,12.0]
+"Move previous to backup" = [14.95,15.8]
+"Promote the file" = [15.8,17.1]

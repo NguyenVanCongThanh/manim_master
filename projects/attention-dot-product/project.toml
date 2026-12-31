@@ -1,0 +1,21 @@
+schema_version = 1
+[project]
+id = "attention-dot-product"
+title = "Where does one attention score come from?"
+language = "en"
+engine = "manim"
+[manim]
+entrypoint = "scene.py"
+scene = "Main"
+[output]
+aspect_ratio = "16:9"
+[qa]
+duration = [20,25]
+keyframes = [0.8,2.8,4,5.5,7,8.8,10.6,12,13.7,15,17,19,20.5]
+[motion]
+"Row meets column" = [1.85, 2.75]
+"Pair the features" = [3.5, 6.6]
+"Add the products" = [8.95, 11.1]
+"Return to the intersection" = [11.9,13.3]
+"Change keys" = [13.55,14.43]
+"Scale the row" = [19.45,21.6]

@@ -1,14 +1,14 @@
-# Xử lý lỗi
+# Troubleshooting
 
-| Dấu hiệu | Cách xử lý |
+| Symptom | Check |
 |---|---|
-| Build pycairo hoặc manimpango lỗi | Kiểm tra pkg-config --cflags --libs pangocairo cairo, header GLib, zlib và các gói dev trong [hướng dẫn](getting-started.md) |
-| Thiếu font | Dùng fc-match "Noto Sans" và fc-match "DejaVu Sans Mono", kiểm tra ký tự bằng preview |
-| MathTex lỗi | Kiểm tra latex, dvisvgm, kpsewhich standalone.cls, đọc log TeX trong cache |
-| Render thất bại | Đọc outputs/.../logs/<profile>.log và kiểm tra import, tên scene, thời lượng |
-| Stale review | Render và inspect lại đúng profile sau thay đổi source hoặc video |
-| Keyframe ngoài thời lượng | So sánh thời gian trong storyboard với video thực tế rồi cập nhật project.toml |
-| Preview chậm | Dùng smoke, tái sử dụng cache, tách cảnh để debug rồi ráp lại trong Scene |
-| Cache bị hỏng | Chạy viz clean với đường dẫn project sau khi dừng tiến trình render |
-| CLI không tìm thấy | Chạy tại thư mục gốc với uv sync --locked rồi uv run viz doctor |
-| Symlink không hoạt động | Đọc skill trực tiếp từ .agents/skills |
+| Cairo or Pango build error | Run pkg-config --cflags --libs pangocairo cairo. Check development headers for GLib and zlib and [setup](getting-started.md) |
+| Wrong glyphs | Run fc-match "Noto Sans" and fc-match "DejaVu Sans Mono". Inspect the actual video |
+| MathTex failure | Check latex, dvisvgm and kpsewhich standalone.cls. Inspect the TeX log in cache |
+| Render failure | Read outputs/.../logs/PROFILE.log. Check local imports, class name and runtime bounds |
+| Stale inspection | Restore the original revision for archival work or render and inspect the new source separately |
+| Event beyond video | Compare actual timeline and duration with TOML. End the interval before the last sample |
+| Slow render | Use smoke or preview. Reuse cache, debug the shortest relevant operation and limit simultaneous renders |
+| Broken cache | Stop rendering and run viz clean on the affected project |
+| Missing CLI | From the checkout root run uv sync --locked and uv run viz doctor |
+| Missing skill links | Read AGENTS.md and the relevant .agents/skills directory directly |

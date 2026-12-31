@@ -1,14 +1,7 @@
-# Lựa chọn engine
+# Choosing a renderer
 
-Manim CE 0.22.1 với Cairo là engine đã tích hợp cho video toán, thuật toán, ML và sơ đồ. Dùng API Community, tránh trộn ManimGL. Các lựa chọn bên dưới chỉ dùng khi mở rộng.
+Use Manim Community Edition 0.22.1 and Cairo for the supported MP4 workflow. Stay in 2D for quantitative comparisons and planar computation. Use MovingCameraScene to inspect a detail in context and ThreeDScene to expose an actual spatial relationship.
 
-| Nhu cầu | Lựa chọn cần đánh giá |
-|---|---|
-| 3D tương tác | Three.js |
-| Hoạt họa đồ họa TypeScript | Motion Canvas |
-| Giao diện React | Remotion, kiểm tra giấy phép trước |
-| Mô hình 3D có vật liệu | Blender |
-| Biểu đồ chuyên sâu | Matplotlib hoặc Plotly |
-| Bài giảng tương tác hoặc thoại | Manim Slides hoặc Voiceover |
+The [local comparison](visual-quality-audit.md) found inconsistent rear edges in an OpenGL test. Treat OpenGL as an isolated experiment with its own output directory. Inspect occlusion, curved surfaces, transparent intersections, fixed text, repeatability and playback on the intended hardware before considering a default change.
 
-Khi có nhu cầu, thêm runner riêng trong engines, khai báo metadata đặc thù và dùng lại quy ước output, probe và manifest cho MP4. Kiểm tra license của dependency và asset cho mục đích phân phối.
+Evaluate Three.js only for interactive web delivery, Motion Canvas for TypeScript motion editing, Remotion for React interfaces with licensing review, and Blender for detailed materials or physical simulation. For specialized charts consider Matplotlib or Plotly. These require separate implementations. Preserve project metadata, evidence, review and output conventions.

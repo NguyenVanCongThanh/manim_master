@@ -1,14 +1,14 @@
 ---
 name: visualization-planner
-description: Plan an educational animation from a topic, PDF, diagram or paper before scene coding.
+description: Plan a motion-first educational animation from a topic, algorithm, PDF, diagram or paper before scene coding.
 ---
 
-# visualization-planner
+# Plan a prediction
 
-Define audience and the one result they should predict. Check primary evidence. Record assumptions in research.md. Convert the explanation into timed visual changes in storyboard.md. Select the engine, reuse candidates and keyframe times. Check that every inference has a preceding visual cue and that the durations fit the requested output.
+Define audience, prior knowledge, one question and the observable answer. Use English for new work unless explicitly overridden. For code input first use codebase-explainer. Read primary evidence and document sources, simplifications and unknowns in research.md.
 
-## Example
+Run doctor and list via uv run viz. Create a project with viz new. Use [the storyboard](../../../templates/manim/storyboard.md) and [direction guide](../../../docs/design-guidelines.md). Read only the relevant upstream manim recipe. Choose a focal object, two extreme poses and the hardest transition. Every operation needs an initial state, trigger, affected objects, route, intermediate state, outcome and takeaway. Explain any camera change. Add preview sampling times for motion, density and rest.
 
-For binary search, show a sorted row before discarding a range. Verify excluded indices cannot contain the target. See examples/binary-search/storyboard.md.
+Example — A sorted row stays in place while each comparison shortens the search interval. Predict the surviving index before the result appears. See [search-window](../../../projects/search-window/storyboard.md).
 
-Read [workspace guidance](references/guide.md) for details. Run commands from the repository root.
+Check continuity, numerical meaning, reading time and the proposed output. Write the storyboard before editing scene code.

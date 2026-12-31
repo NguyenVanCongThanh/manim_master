@@ -1,3 +1,3 @@
-# Tài nguyên dùng chung
+# Shared assets
 
-Ghi nguồn, tác giả, giấy phép và yêu cầu ghi công trước khi thêm tệp. Đặt tài nguyên riêng trong thư mục assets của từng dự án.
+Record origin, author, license and attribution before adding external material. Keep project-specific resources in the corresponding project's assets folder.
