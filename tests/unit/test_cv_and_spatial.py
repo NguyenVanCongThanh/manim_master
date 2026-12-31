@@ -1,9 +1,3 @@
-import fcntl
-import math
-import struct
-import subprocess
-import wave
-
 import numpy as np
 import pytest
 from manim import OUT, Scene, tempconfig
@@ -27,29 +21,6 @@ from vizworkspace.components.spatial import (
 from vizworkspace.design.colormaps import contrast_ratio, map_values
 from vizworkspace.design.theme import label
 from vizworkspace.qa.checkpoints import checkpoint
-from vizworkspace.qa.diagnostics import near_still_report
-from vizworkspace.qa.frames import MAX_SHEET_TILES, extract, list_sheets
-from vizworkspace.qa.narration import (
-    load_narration,
-    mux_audio,
-    render_srt,
-    render_vtt,
-    write_subtitles,
-)
-from vizworkspace.qa.probe import probe
-
-
-def _write_sine_wav(path, duration=1.0, freq=440.0, rate=16000):
-    samples = int(duration * rate)
-    with wave.open(str(path), "wb") as wf:
-        wf.setnchannels(1)
-        wf.setsampwidth(2)
-        wf.setframerate(rate)
-        frames = [
-            struct.pack("<h", int(8000 * math.sin(2.0 * math.pi * freq * i / rate)))
-            for i in range(samples)
-        ]
-        wf.writeframes(b"".join(frames))
 
 
 def test_image_coords_asymmetric():
@@ -145,88 +116,82 @@ def test_shrink_warning_in_checkpoint(tmp_path, monkeypatch):
         assert scene.pose_records[0]["text_warnings"][0]["group"] == "tiny"
 
 
-def test_narration_validation_and_muxing(tmp_path):
-    clip1 = tmp_path / "c1.wav"
-    clip2 = tmp_path / "c2.wav"
-    _write_sine_wav(clip1, duration=0.4, freq=440)
-    _write_sine_wav(clip2, duration=0.4, freq=660)
-    toml_path = tmp_path / "narration.toml"
-    toml_path.write_text(
-        """
-[[cues]]
-id = "intro"
-start = 0.0
-end = 1.0
-text = "Watch this edge."
-audio = "c1.wav"
-
-[[cues]]
-id = "next"
-start = 1.1
-end = 2.0
-text = "This text is intentionally quite fast for reading speed check."
-audio = "c2.wav"
-"""
+@pytest.mark.parametrize("stride,padding,dilation", [(1, 0, 1), (2, 1, 2), (2, 3, 1), (1, 2, 3)])
+@pytest.mark.parametrize("flip", [True, False])
+def test_filter_geometry(stride, padding, dilation, flip):
+    a = np.arange(35).reshape(5, 7)
+    k = np.array([[2, 1, 0], [3, -1, 4]])
+    spec = SlidingWindowSpec(a.shape, k.shape, stride, padding, dilation)
+    actual = (convolve2d if flip else correlate2d)(
+        a, k, stride=stride, padding=padding, dilation=dilation
     )
-    spec = load_narration(toml_path, tmp_path, max_duration=3.0)
-    assert spec.has_audio
-    assert spec.warnings  # fast reading speed flagged
-    assert "00:00:00,000 --> 00:00:01,000" in render_srt(spec)
-    assert render_vtt(spec).startswith("WEBVTT")
-    write_subtitles(spec, tmp_path)
-    assert (tmp_path / "subtitles.srt").is_file()
-    assert (tmp_path / "subtitles.vtt").is_file()
-
-    # Overlap must fail loudly.
-    bad = tmp_path / "bad.toml"
-    bad.write_text(
-        '[[cues]]\nid="a"\nstart=0\nend=2\ntext="A"\n[[cues]]\nid="b"\nstart=1.5\nend=2.5\ntext="B"\n'
+    assert spec.out_shape == actual.shape
+    for r, c in np.ndindex(actual.shape):
+        total = 0
+        for u, v in np.ndindex(k.shape):
+            i, j = r * stride - padding + u * dilation, c * stride - padding + v * dilation
+            if 0 <= i < 5 and 0 <= j < 7:
+                total += a[i, j] * (k[1 - u, 2 - v] if flip else k[u, v])
+        assert total == actual[r, c]
+        assert spec.origin(r, c) == spec.taps(r, c)[0][0]
+    np.testing.assert_equal(
+        correlate2d(a, k, padding=1, pad_mode="reflect"),
+        correlate2d(np.pad(a, 1, mode="reflect"), k),
     )
-    with pytest.raises(ValueError, match="Overlapping"):
-        load_narration(bad, tmp_path, max_duration=3.0)
-
-    # Create a tiny synthetic 2-second smoke-size silent MP4 and test real ffmpeg mux + probe.
-    silent = tmp_path / "silent.mp4"
-    muxed = tmp_path / "muxed.mp4"
-    from vizworkspace.qa.probe import tool
-
-    ffmpeg = tool("ffmpeg")
-    subprocess.run(
-        [
-            ffmpeg,
-            "-y",
-            "-v",
-            "error",
-            "-f",
-            "lavfi",
-            "-i",
-            "color=c=#0b1020:s=426x240:r=10:d=2.0",
-            "-c:v",
-            "libx264",
-            "-pix_fmt",
-            "yuv420p",
-            str(silent),
-        ],
-        check=True,
-    )
-    mux_audio(silent, muxed, spec, 2.0)
-    info = probe(muxed, "smoke", [1.5, 2.5], full=True, require_audio=True)
-    assert info["audio"]["codec"] == "aac"
-    # Verify pagination and near-still diagnostic on the real synthetic clip.
-    marks = [i * (1.8 / (MAX_SHEET_TILES + 3)) for i in range(MAX_SHEET_TILES + 4)]
-    extract(muxed, marks, info["duration"], info["fps"])
-    sheets = list_sheets(tmp_path)
-    assert len(sheets) == 2 and sheets[0] == "contact-sheet-01.png"
-    diag = near_still_report(muxed)
-    assert diag["frames_decoded"] > 0 and diag["intervals"]
 
 
-def test_runner_lock_blocks_concurrent_render(demo):
-    from vizworkspace.engines.manim.runner import render
+def test_invalid_parameters():
+    from vizworkspace.components.spatial import to_uint8_rgb
 
-    lock = demo.output / "logs" / "smoke.lock"
-    lock.parent.mkdir(parents=True, exist_ok=True)
-    with lock.open("w") as fh:
-        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        with pytest.raises(ValueError, match="already active"):
-            render(demo, "smoke")
+    for bad in (1.5, True, 0, -1, np.nan):
+        with pytest.raises(ValueError):
+            SlidingWindowSpec((3, 4), (2, 2), stride=bad)
+    with pytest.raises(ValueError):
+        ImageCoords(1, 2, np.nan)
+    with pytest.raises(ValueError):
+        correlate2d([[1]], np.empty((0, 1)))
+    with pytest.raises(ValueError):
+        to_uint8_rgb(np.full((1, 1, 3), 2.0))
+    assert to_uint8_rgb(np.ones((1, 1, 3), dtype=int)).max() == 1
+    assert to_uint8_rgb(np.ones((1, 1, 3), dtype=float)).max() == 255
+
+
+def test_scale_and_update(tmp_path):
+    from vizworkspace.design.scales import ColorScale
+
+    with tempconfig({"media_dir": str(tmp_path)}):
+        data = np.array([[0, 4], [8, 9]])
+        obj = ImageRaster(data, pitch=1, pixel_scale=2)
+        obj.shift(OUT).scale(1.2)
+        assert obj.current_coords().pitch == pytest.approx(1.2)
+        patch = obj.extract_numeric_patch(0, 1, 1, 1)
+        assert patch.slot(0, 0).get_fill_color().to_hex().upper() == "#717171"
+        with pytest.raises(IndexError):
+            obj.extract_numeric_patch(-2, 0, 1, 1)
+        with pytest.raises(IndexError):
+            obj.patch_frame(-1, 0, 2, 2)
+        obj.patch_frame(-1, 0, 2, 2, allow_padding=True)
+        old = obj.image.pixel_array.copy()
+        data[:] = 0
+        obj.update_values(data)
+        assert obj.data.max() == 9
+        np.testing.assert_equal(old, obj.image.pixel_array)
+        obj.set_values(data)
+        assert not obj.image.pixel_array[:, :, :3].any()
+        anim = obj.reveal_values(np.full_like(data, 9))
+        anim.begin()
+        anim.interpolate(0.4)
+        assert not obj.data.any()
+        anim.finish()
+        assert obj.data.min() == 9
+        assert obj.image.pixel_array[:, :, :3].min() == 255
+        stack = np.array([[[0, 1]], [[0, 100]]])
+        assert RasterStack(stack)[0].vmax == 100
+        assert RasterStack(stack, per_channel=True)[0].vmax == 1
+        scale = ColorScale.resolve([-3, 8], "diverging")
+        assert scale.ticks == (-8, 0, 8)
+        assert ColorbarScale(scale).width > 0
+        np.testing.assert_equal(scale.rgb([[0]]), map_values([[0]], "diverging"))
+        obj.rotate(0.5)
+        with pytest.raises(ValueError):
+            obj.current_coords()

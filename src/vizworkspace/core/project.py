@@ -34,6 +34,7 @@ class Project:
     duration: list
     events: dict
     narration: Path | None = None
+    language: str = "en"
 
 
 def load(name):
@@ -70,7 +71,7 @@ def load(name):
     out = ROOT / "outputs" / parts[0] / path.name
     if out.resolve() != out:
         raise ValueError("Output path cannot be a symlink")
-    from vizworkspace.qa.motion import sample_times
+    from .timing import sample_times
 
     events = data.get("motion", {})
     if not isinstance(events, dict):
@@ -79,8 +80,18 @@ def load(name):
     narration_file = path / "narration.toml"
     narration = None
     if narration_file.exists():
-        from vizworkspace.qa.narration import load_narration
+        from .narration import load_narration
 
         narration = confined(path, narration_file)
         load_narration(narration, path, high)
-    return Project(path, out, entry, scene, times, [low, high], events, narration)
+    return Project(
+        path,
+        out,
+        entry,
+        scene,
+        times,
+        [low, high],
+        events,
+        narration,
+        project.get("language", "en"),
+    )

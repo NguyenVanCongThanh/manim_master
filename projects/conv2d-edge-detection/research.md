@@ -9,6 +9,8 @@ How does a `3×3` Sobel horizontal-derivative kernel (`Gx`) convert raw pixel in
 - **Valid sliding window:** `input = 10×10`, `kernel = 3×3`, `stride = 1`, `padding = 0`, `dilation = 1` → `output = 8×8`. Output cell `(out_r, out_c)` corresponds to input patch `[out_r : out_r + 3, out_c : out_c + 3]`.
 
 ## Fixture and verified outputs
+At (0, 1), rows of 1, 1 and 6 are individually constant, so Gx is zero despite a vertical change in brightness. The display uses 0 to 9 for inputs and −28 to 28 for responses. Unvisited cells have separate dots.
+
 Uses deterministic integer fixture `sample_edge_image(10)` (`components.cv`), with intensities in `{1, 4, 6, 8}` so mental verification stays effortless:
 - **Rising wall edge** `out = (4, 4)` (input rows `4..6`, cols `4..6`): all `1` on the left, all `8` on the right → column sums `-4 + 0 + 32 = +28` (warm orange).
 - **Flat bright interior** `out = (4, 6)` (input rows `4..6`, cols `6..8`): all `8` → column sums `-32 + 0 + 32 = 0` (neutral slate).

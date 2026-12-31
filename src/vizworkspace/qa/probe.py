@@ -1,15 +1,9 @@
 import json
-import shutil
 import subprocess
 from fractions import Fraction
 
-from vizworkspace.core.paths import ROOT
 from vizworkspace.engines.manim.profiles import PROFILES
-
-
-def tool(name):
-    local = ROOT / ".native" / "env" / "bin" / name
-    return shutil.which(name) or (str(local) if local.exists() else None)
+from vizworkspace.media.tools import tool
 
 
 def probe(video, profile, duration, full=True, *, require_audio=False):
@@ -56,3 +50,6 @@ def probe(video, profile, duration, full=True, *, require_audio=False):
             check=True,
         )
     return info
+
+
+__all__ = ["probe", "tool"]

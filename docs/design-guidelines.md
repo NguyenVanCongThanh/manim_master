@@ -15,3 +15,7 @@ A first transfer can take 0.6–1.2 seconds. Stagger related arrivals by roughly
 Keep inputs while moving copies. Use a transform when the same item changes form. Match terms by meaning rather than glyph identity. Route through reserved space. Fades suit cleanup after a handoff. Preserve reading order during the movement.
 
 Choose a fixed view for pairwise arithmetic. Pan or zoom for a named local question, then restore the overview. Use depth to expose a hidden dimension. Review [matrix choreography](../.agents/skills/manim-animation/references/matrices.md) and [spatial direction](../.agents/skills/manim-animation/references/spatial.md) only as needed.
+
+## Heatmaps and image operators
+
+Keep one numeric range across linked rasters, patches and legends. Name any deliberate per-channel rescaling. For signed values, center the palette at zero and include symbols or labels. Distinguish uncomputed cells, measured zeros, padding and hidden values by geometry. Advance the window and the revealed cell on one discrete clock. Use a footprint outline plus tap markers for dilation. Check captions against the entire layout at playback size.

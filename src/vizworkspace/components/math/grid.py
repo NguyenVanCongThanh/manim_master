@@ -139,3 +139,17 @@ class IndexedGrid(VGroup):
         if not 0 <= i < self.shape[0] or not 0 <= j < self.shape[1]:
             raise IndexError((i, j))
         return self.slots[i * self.shape[1] + j]
+
+
+def numeric_grid(values, pitch=0.85, size=32, **kwargs):
+    """A bordered numeric grid for sparse outputs or short integer fixtures."""
+    return IndexedGrid(
+        values,
+        pitch=pitch,
+        size=size,
+        brackets=False,
+        renderer="text",
+        slot_stroke_color="#536682",
+        slot_stroke_width=1.6,
+        **kwargs,
+    )

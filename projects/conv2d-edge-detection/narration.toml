@@ -49,11 +49,11 @@ text = "When brightness drops left to right, the score turns -15."
 [[cues]]
 id = "sweep"
 start = 27.6
-end = 32.4
-text = "Repeat everywhere: one kernel reveals every vertical edge."
+end = 32.8
+text = "Each step measures left-to-right contrast."
 
 [[cues]]
 id = "close"
-start = 32.8
-end = 36.2
-text = "Orange marks rising edges, blue falling edges, dark is flat."
+start = 33.2
+end = 36.5
+text = "Dark means zero net response. A horizontal edge can give zero too."

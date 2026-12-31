@@ -14,7 +14,7 @@ CONV_OUTPUT = convolve2d(IMAGE, GX)
 FEATURED = [
     (4, 4),  # Rising vertical wall edge -> +28
     (4, 6),  # Flat bright interior -> 0
-    (2, 2),  # Falling right edge of small block -> -20
+    (2, 2),  # Falling right edge of small block -> -15
 ]
 
 
@@ -23,9 +23,9 @@ def step_detail(out_r, out_c):
     oh, ow = SPEC.out_shape
     if not (0 <= out_r < oh and 0 <= out_c < ow):
         raise IndexError((out_r, out_c))
-    patch = IMAGE[out_r : out_r + 3, out_c : out_c + 3].astype(int)
+    patch = IMAGE[SPEC.slices(out_r, out_c)].astype(int)
     products = (patch * GX.astype(int)).astype(int)
-    col_sums = [int(products[:, c].sum()) for c in range(3)]
+    col_sums = [int(products[:, c].sum()) for c in range(SPEC.kernel_shape[1])]
     total = int(products.sum())
     assert total == round(OUTPUT[out_r, out_c])
     return {
@@ -34,14 +34,6 @@ def step_detail(out_r, out_c):
         "col_sums": col_sums,
         "total": total,
     }
-
-
-def partial_map(filled_positions):
-    """Return an 8x8 map containing only the requested positions (others = 0)."""
-    canvas = np.zeros(SPEC.out_shape, dtype=float)
-    for r, c in filled_positions:
-        canvas[r, c] = OUTPUT[r, c]
-    return canvas
 
 
 def verify_reference():
@@ -58,6 +50,7 @@ def verify_reference():
     assert step_detail(4, 4)["total"] == 28
     assert step_detail(4, 6)["total"] == 0
     assert step_detail(2, 2)["total"] == -15
+    assert OUTPUT[0, 1] == 0 and np.ptp(step_detail(0, 1)["patch"]) > 0
     return True
 
 

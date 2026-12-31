@@ -38,3 +38,7 @@ To start from scratch use `uv run viz new merge-sort`. Or ask your IDE agent to 
 [Workflow](docs/workflow.md) · [Agent setup](docs/agent-integration.md) · [Architecture](docs/architecture.md) · [Components](docs/component-catalog.md) · [Design](docs/design-guidelines.md) · [QA](docs/quality-assurance.md) · [Reading code](docs/source-analysis.md) · [Engine choice](docs/engine-selection.md) · [Troubleshooting](docs/troubleshooting.md) · [Dependencies](docs/dependency-notes.md) · [Original audit](docs/visual-quality-audit.md)
 
 Run `uv run ruff check .`, `uv run ruff format --check .` and `uv run pytest` before changing the library release. The examples use generated geometry and text without music or narration. No repository-wide publishing license has been selected.
+
+## Computer vision lessons
+
+Start with [Sobel edge detection](projects/conv2d-edge-detection/README.md), then browse the [nine focused examples](projects/README.md). Their deterministic fixtures cover filtering, sampling, regions, tensors and motion. See [image component conventions](docs/component-catalog.md#working-with-image-data) and [optional narration](docs/workflow.md#narration). Use `uv run viz inspect projects/conv2d-edge-detection --profile final --motion-stats` after rendering for timestamped local evidence.

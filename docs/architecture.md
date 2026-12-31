@@ -15,3 +15,13 @@ Use one entry scene with smaller methods, logic.py for computation and separate 
 Each profile under outputs/{projects,examples}/ID contains an MP4, manifest and optional layout checkpoints. inspect adds technical.json, frames, thumbnail, contact sheet and review files. Cache and logs are per project. Run one writer per project/profile. The runner backs up the prior profile before promoting a staged result. On a failed rename it attempts restoration.
 
 A manifest identifies the video, source digest, lockfile, engine, time and Git HEAD when present. The source hash covers src, assets, project files other than Markdown and bytecode, uv.lock and manim.cfg. It intentionally invalidates old inspections on shared library changes. Compare archived media with the original source revision rather than editing its manifest. Keep published evidence separately before rendering again.
+
+## Shared geometry and media boundaries
+
+- `core.timing` and `core.narration` validate metadata without importing the renderer. Project language supplies the player track language.
+- `components.operators.SlidingWindowSpec` defines integer geometry. `domains.cv.filtering` uses those slices with NumPy. Existing `components.cv` imports remain valid. Keep independent reference calculations in tests.
+- `design.scales.ColorScale` resolves the values shared by a raster, numeric patch and legend. Spatial components own graphics. `choreography.transfers` moves copies and outlines selections. Projects own the narrative, fixtures and sequence of reveals.
+- `media.audio` checks clip lengths and invokes FFmpeg. `media.subtitles` exports SRT and VTT. Compatibility imports remain in `qa.narration`. The Manim runner validates actual delivery timing before replacing any previous profile.
+- A render or inspection takes a shared maintenance lock and an exclusive profile lock. Cleaning the cache needs an exclusive maintenance lock. Contending writers fail immediately. The locks are advisory and cover cooperating CLI processes. Use a Linux filesystem.
+
+The content digest includes uncommitted library and project source. Record the digest separately from Git HEAD. When shared source changes, rerender profiles that need current evidence.

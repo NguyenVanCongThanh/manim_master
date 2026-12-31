@@ -1,26 +1,20 @@
 """Plan review samples and write a portable, offline player."""
 
 from html import escape
-from math import isfinite
+
+from vizworkspace.core.timing import sample_times
 
 
-def sample_times(events, duration):
-    times = set()
-    for name, bounds in events.items():
-        start, end = bounds
-        if not (isfinite(start) and isfinite(end) and 0 <= start < end < duration):
-            raise ValueError(f"Invalid movement interval: {name}")
-        times.update([start, (start + end) / 2, end])
-    return times
-
-
-def player(folder, events, sha, *, subtitles=False, sheets=()):
+def player(folder, events, sha, *, subtitles=False, sheets=(), fps=60, language="en"):
     links = "".join(
         f'<button data-start="{float(start)}" data-end="{float(end)}">{escape(name)}</button>'
         for name, (start, end) in events.items()
     )
+    from base64 import b64encode
+
+    encoded = b64encode((folder / "subtitles.vtt").read_bytes()).decode() if subtitles else ""
     track = (
-        '<track kind="subtitles" srclang="en" label="English" src="subtitles.vtt" default>'
+        f'<track kind="subtitles" srclang="{escape(language)}" label="{escape(language)}" src="data:text/vtt;base64,{encoded}" default>'
         if subtitles
         else ""
     )
@@ -57,6 +51,9 @@ button.active{outline:2px solid #95f3c7}a{color:#95f3c7}code{overflow-wrap:anywh
         + sha
         + """</code><script>
 const film=document.querySelector('video');
+const step=1/"""
+        + str(float(fps))
+        + """;
 let loop=null;
 function setRate(r){
  film.playbackRate=r;
@@ -66,16 +63,24 @@ document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>setRate(+b.dat
 document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{
  loop=[+b.dataset.start,+b.dataset.end]; film.currentTime=loop[0]; setRate(.5); film.play();
 });
-film.ontimeupdate=()=>{if(loop && film.currentTime>=loop[1])film.currentTime=loop[0]};
+function monitor(){
+ if(loop && !film.paused && film.currentTime>=loop[1]) film.currentTime=loop[0];
+ requestAnimationFrame(monitor);
+}
+monitor();
 document.getElementById('full').onclick=()=>{loop=null;film.currentTime=0;setRate(1);film.play()};
 document.onkeydown=e=>{
- if(e.target.tagName==='BUTTON') return;
+ if(e.target.tagName==='BUTTON' && e.code==='Space') return;
+ if(['ArrowLeft','ArrowRight','[',']'].includes(e.key)){e.preventDefault();film.pause();}
  if(e.code==='Space'){e.preventDefault();film.paused?film.play():film.pause();}
- else if(e.key==='ArrowLeft'){film.currentTime=Math.max(0,film.currentTime-0.067);}
- else if(e.key==='ArrowRight'){film.currentTime=Math.min(film.duration||1e9,film.currentTime+0.067);}
+ else if(e.key==='ArrowLeft'){film.currentTime=Math.max(0,film.currentTime-step);}
+ else if(e.key==='ArrowRight'){film.currentTime=Math.min(film.duration||1e9,film.currentTime+step);}
  else if(e.key==='[' && loop){film.currentTime=loop[0];}
  else if(e.key===']' && loop){film.currentTime=loop[1];}
 };
 </script></html>"""
     )
     (folder / "review.html").write_text(markup)
+
+
+__all__ = ["player", "sample_times"]

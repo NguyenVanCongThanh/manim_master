@@ -4,12 +4,19 @@ Reusable across Computer Vision (conv/pool), DSP (2D filters), and spatial grids
 """
 
 from dataclasses import dataclass
+from numbers import Integral
+
+
+def indices(*values):
+    if any(isinstance(x, bool) or not isinstance(x, Integral) for x in values):
+        raise ValueError("Expected integer indices or dimensions")
 
 
 def output_shape(input_shape, kernel_shape, *, stride=1, padding=0, dilation=1):
     """Return exact (out_h, out_w) for valid integer stride, padding, and dilation."""
     h, w = input_shape
     kh, kw = kernel_shape
+    indices(h, w, kh, kw, stride, padding, dilation)
     if min(h, w, kh, kw, stride, dilation) <= 0 or padding < 0:
         raise ValueError("Dimensions, stride and dilation must be positive; padding >= 0")
     eff_h = (kh - 1) * dilation + 1
@@ -45,15 +52,29 @@ class SlidingWindowSpec:
             dilation=self.dilation,
         )
 
+    @property
+    def effective_shape(self):
+        return tuple((n - 1) * self.dilation + 1 for n in self.kernel_shape)
+
+    def origin(self, out_r, out_c):
+        return tuple(i - self.padding for i in self.top_left_padded(out_r, out_c))
+
+    def slices(self, out_r, out_c):
+        """Sample the padded input, including gaps between dilated taps."""
+        return tuple(
+            slice(i, i + n, self.dilation)
+            for i, n in zip(self.top_left_padded(out_r, out_c), self.effective_shape, strict=True)
+        )
+
     def taps(self, out_r, out_c):
         """Return list of ((in_r, in_c), (kr, kc), is_padding) for one output cell."""
+        indices(out_r, out_c)
         oh, ow = self.out_shape
         if not (0 <= out_r < oh and 0 <= out_c < ow):
             raise IndexError(f"Output index {(out_r, out_c)} outside {(oh, ow)}")
         ih, iw = self.input_shape
         kh, kw = self.kernel_shape
-        base_r = out_r * self.stride - self.padding
-        base_c = out_c * self.stride - self.padding
+        base_r, base_c = self.origin(out_r, out_c)
         entries = []
         for kr in range(kh):
             for kc in range(kw):
@@ -65,6 +86,7 @@ class SlidingWindowSpec:
 
     def top_left_padded(self, out_r, out_c):
         """Return (row, col) of the window's top-left cell inside the padded grid."""
+        indices(out_r, out_c)
         oh, ow = self.out_shape
         if not (0 <= out_r < oh and 0 <= out_c < ow):
             raise IndexError(f"Output index {(out_r, out_c)} outside {(oh, ow)}")

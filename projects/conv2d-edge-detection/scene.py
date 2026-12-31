@@ -1,20 +1,23 @@
 import numpy as np
-from logic import GX, IMAGE, SPEC, partial_map, step_detail
+from logic import FEATURED, GX, IMAGE, OUTPUT, SPEC, step_detail
 from manim import (
     DOWN,
     LEFT,
     RIGHT,
     UP,
     Create,
+    Dot,
     FadeIn,
     FadeOut,
+    Group,
     LaggedStart,
     MovingCameraScene,
     ReplacementTransform,
     Square,
-    Transform,
+    UpdateFromAlphaFunc,
     VGroup,
     config,
+    linear,
 )
 
 from vizworkspace.components.math.grid import IndexedGrid
@@ -61,7 +64,7 @@ def _make_patch_grid(patch, *, pitch=0.50, size=22):
     )
 
 
-def _make_prod_grid(products, *, pitch=0.56, size=18):
+def _make_prod_grid(products, *, pitch=0.58, size=20):
     return IndexedGrid(
         products.tolist(),
         pitch=pitch,
@@ -77,7 +80,7 @@ def _make_prod_grid(products, *, pitch=0.56, size=18):
 
 def _sum_equation(col_sums, total, center_xy):
     x, y = center_xy
-    c0, c1, c2 = (_signed(v) for v in col_sums)
+    c0, c1, c2 = map(str, col_sums)
     parts = VGroup(
         label(c0, 24, _resp_color(col_sums[0]), mono=True, bold=True, limit=1.2),
         label("+", 22, T.muted, mono=True, limit=0.5),
@@ -125,7 +128,7 @@ class Main(MovingCameraScene):
             input_raster, UP, buff=0.22
         )
         input_bar = ColorbarScale(
-            0, 9, mode="gray", length=2.7, thickness=0.18, tick_size=16, title="Intensity"
+            0, 9, mode="gray", length=2.7, thickness=0.18, tick_size=19, title="Intensity"
         ).next_to(input_raster, DOWN, buff=0.28)
         prompt = label("Where does brightness jump left to right?", 24, T.white, limit=7.8).move_to(
             [1.55, 0.25, 0]
@@ -151,7 +154,7 @@ class Main(MovingCameraScene):
         )
 
         # Beat 2: Zoom semantic bridge onto rising edge patch (4, 4) (~2.6 -> ~5.4 s)
-        r0, c0 = 4, 4
+        r0, c0 = FEATURED[0]
         win_box = input_raster.patch_frame(r0, c0, 3, 3, color=POS_COLOR, stroke_width=3.2)
         numeric_overlay = input_raster.extract_numeric_patch(
             r0, c0, 3, 3, size=14, renderer="text", color_cells=False
@@ -236,15 +239,14 @@ class Main(MovingCameraScene):
         prod_lbl = label("Elementwise products", 19, T.muted, limit=3.2).next_to(
             prod_grid, UP, buff=0.16
         )
-        self.play(FadeIn(prod_lbl), FadeIn(prod_grid.slots), run_time=0.6)
-        for row_idx in range(3):
-            copies = [patch_grid.cell(row_idx, c).copy() for c in range(3)]
-            k_copies = [kernel_grid.cell(row_idx, c).copy() for c in range(3)]
+        self.play(FadeIn(prod_lbl), run_time=0.6)
+        for r in range(3):
             self.play(
                 LaggedStart(
                     *(
                         ReplacementTransform(
-                            VGroup(copies[c], k_copies[c]), prod_grid.cell(row_idx, c)
+                            VGroup(patch_grid.cell(r, c).copy(), kernel_grid.cell(r, c).copy()),
+                            VGroup(prod_grid.slot(r, c), prod_grid.cell(r, c)),
                         )
                         for c in range(3)
                     ),
@@ -274,9 +276,9 @@ class Main(MovingCameraScene):
         self.wait(0.35)
 
         # Beat 5: Reveal 8x8 output raster and seat +28 at (4, 4) (~15.2 -> ~17.8 s)
-        filled = [(r0, c0)]
+
         out_raster = ImageRaster(
-            partial_map([]),
+            OUTPUT,
             pitch=0.36,
             colormap="diverging",
             vmin=-28,
@@ -289,28 +291,26 @@ class Main(MovingCameraScene):
             out_raster, UP, buff=0.22
         )
         out_bar = ColorbarScale(
-            -28, 28, mode="diverging", length=2.55, thickness=0.18, tick_size=16, title="Gx score"
+            -28, 28, mode="diverging", length=2.55, thickness=0.18, tick_size=19, title="Gx score"
         ).next_to(out_raster, DOWN, buff=0.28)
         out_box = out_raster.patch_frame(r0, c0, 1, 1, color=POS_COLOR, stroke_width=2.8)
-        badge = sum_eq[-1].copy()
-
+        masks = VGroup(
+            *(
+                VGroup(
+                    Square(side_length=0.37, stroke_width=0, fill_color=T.bg, fill_opacity=1),
+                    Dot(radius=0.023, color=T.muted),
+                ).move_to(out_raster.pixel_center(r, c))
+                for r, c in np.ndindex(SPEC.out_shape)
+            )
+        )
         self.play(
-            FadeIn(out_raster),
+            FadeIn(Group(out_raster, masks)),
             FadeIn(out_title),
             FadeIn(out_bar),
             Create(out_box),
             run_time=0.95,
         )
-        updated = out_raster.update_values(partial_map(filled), pixel_scale=28)
-        self.play(
-            badge.animate.move_to(out_raster.pixel_center(r0, c0)).scale(0.65),
-            run_time=0.95,
-        )
-        self.play(
-            FadeOut(badge),
-            Transform(out_raster.image, updated),
-            run_time=0.55,
-        )
+        self.place_response(sum_eq, out_raster, masks, FEATURED[0], 0.95, 0.55)
         self.wait(0.15)
         checkpoint(
             self,
@@ -322,98 +322,30 @@ class Main(MovingCameraScene):
             output_img=out_raster,
         )
 
-        # Beat 6: Faster derivation #2 -> flat bright interior (4, 6) = 0 (~17.8 -> ~22.8 s)
-        r1, c1 = 4, 6
-        d1 = step_detail(r1, c1)
-        filled.append((r1, c1))
-        next_patch = _make_patch_grid(d1["patch"]).move_to(patch_pos)
-        next_prod = _make_prod_grid(d1["products"]).move_to(prod_pos)
-        next_eq = _sum_equation(d1["col_sums"], d1["total"], sum_xy)
-        flat_note = label("Flat region cancels out to 0", 22, T.muted, limit=6.2).move_to(note_pos)
-
-        self.play(
-            win_box.animate.move_to(
-                input_raster.current_coords().patch_center(r1, c1, 3, 3)
-            ).set_stroke(ZERO_COLOR),
-            out_box.animate.move_to(out_raster.pixel_center(r1, c1)).set_stroke(ZERO_COLOR),
-            FadeOut(pos_note),
-            run_time=0.9,
+        self.source, self.dest, self.box, self.target, self.masks = (
+            input_raster,
+            out_raster,
+            win_box,
+            out_box,
+            masks,
         )
-        # Crossfade discrete values cleanly rather than morphing glyph contours.
-        self.play(
-            Transform(patch_grid.slots, next_patch.slots),
-            Transform(prod_grid.slots, next_prod.slots),
-            FadeOut(patch_grid.rows),
-            FadeOut(prod_grid.rows),
-            FadeOut(sum_eq),
-            FadeIn(next_patch.rows),
-            FadeIn(next_prod.rows),
-            FadeIn(next_eq),
-            FadeIn(flat_note),
-            run_time=1.25,
+        self.patch_pos, self.prod_pos, self.sum_xy, self.note_pos = (
+            patch_pos,
+            prod_pos,
+            sum_xy,
+            note_pos,
         )
-        patch_grid.remove(patch_grid.rows)
-        patch_grid.rows = next_patch.rows
-        patch_grid.add(patch_grid.rows)
-        prod_grid.remove(prod_grid.rows)
-        prod_grid.rows = next_prod.rows
-        prod_grid.add(prod_grid.rows)
-        sum_eq = next_eq
-        self.wait(0.95)
-        badge1 = sum_eq[-1].copy()
-        updated1 = out_raster.update_values(partial_map(filled), pixel_scale=28)
-        self.play(
-            badge1.animate.move_to(out_raster.pixel_center(r1, c1)).scale(0.65), run_time=0.75
-        )
-        self.play(FadeOut(badge1), Transform(out_raster.image, updated1), run_time=0.55)
-        self.wait(0.5)
-
-        # Beat 7: Faster derivation #3 -> falling edge (2, 2) = -15 (~22.8 -> ~27.2 s)
-        r2, c2 = 2, 2
-        d2 = step_detail(r2, c2)
-        filled.append((r2, c2))
-        next_patch2 = _make_patch_grid(d2["patch"]).move_to(patch_pos)
-        next_prod2 = _make_prod_grid(d2["products"]).move_to(prod_pos)
-        next_eq2 = _sum_equation(d2["col_sums"], d2["total"], sum_xy)
-        neg_note = label(
-            "Falling edge (bright → dark) gives -15", 22, NEG_COLOR, limit=6.4
-        ).move_to(note_pos)
-
-        self.play(
-            win_box.animate.move_to(
-                input_raster.current_coords().patch_center(r2, c2, 3, 3)
-            ).set_stroke(NEG_COLOR),
-            out_box.animate.move_to(out_raster.pixel_center(r2, c2)).set_stroke(NEG_COLOR),
-            FadeOut(flat_note),
-            run_time=0.9,
-        )
-        self.play(
-            Transform(patch_grid.slots, next_patch2.slots),
-            Transform(prod_grid.slots, next_prod2.slots),
-            FadeOut(patch_grid.rows),
-            FadeOut(prod_grid.rows),
-            FadeOut(sum_eq),
-            FadeIn(next_patch2.rows),
-            FadeIn(next_prod2.rows),
-            FadeIn(next_eq2),
-            FadeIn(neg_note),
-            run_time=1.15,
-        )
-        patch_grid.remove(patch_grid.rows)
-        patch_grid.rows = next_patch2.rows
-        patch_grid.add(patch_grid.rows)
-        prod_grid.remove(prod_grid.rows)
-        prod_grid.rows = next_prod2.rows
-        prod_grid.add(prod_grid.rows)
-        sum_eq = next_eq2
-        self.wait(0.65)
-        badge2 = sum_eq[-1].copy()
-        updated2 = out_raster.update_values(partial_map(filled), pixel_scale=28)
-        self.play(
-            badge2.animate.move_to(out_raster.pixel_center(r2, c2)).scale(0.65), run_time=0.75
-        )
-        self.play(FadeOut(badge2), Transform(out_raster.image, updated2), run_time=0.5)
-        self.wait(0.4)
+        note = pos_note
+        for i, pos in enumerate(FEATURED[1:]):
+            patch_grid, prod_grid, sum_eq, note = self.next_patch(
+                i,
+                pos,
+                patch_grid,
+                prod_grid,
+                sum_eq,
+                note,
+            )
+        neg_note = note
 
         # Beat 8: Clear scratchpad, center Gx, fast row-by-row sweep (~27.2 -> ~32.6 s)
         center_kernel = np.array([0.05, 0.20, 0.0])
@@ -425,26 +357,7 @@ class Main(MovingCameraScene):
             kernel_lbl.animate.move_to(center_kernel + UP * 1.18),
             run_time=0.95,
         )
-        oh, ow = SPEC.out_shape
-        in_cc = input_raster.current_coords()
-        row_rt = 4.0 / oh
-        win_box.set_stroke(T.amber)
-        out_box.set_stroke(T.amber)
-        for row_idx in range(oh):
-            win_box.move_to(in_cc.patch_center(row_idx, 0, 3, 3))
-            out_box.move_to(out_raster.pixel_center(row_idx, 0))
-            for col_idx in range(ow):
-                if (row_idx, col_idx) not in filled:
-                    filled.append((row_idx, col_idx))
-            target_in = in_cc.patch_center(row_idx, ow - 1, 3, 3)
-            target_out = out_raster.pixel_center(row_idx, ow - 1)
-            row_img = out_raster.update_values(partial_map(filled), pixel_scale=28)
-            self.play(
-                win_box.animate.move_to(target_in),
-                out_box.animate.move_to(target_out),
-                Transform(out_raster.image, row_img),
-                run_time=row_rt,
-            )
+        self.sweep(input_raster, out_raster, win_box, out_box, masks)
         self.play(FadeOut(win_box), FadeOut(out_box), run_time=0.45)
 
         # Beat 9: Clean closing summary (~32.6 -> ~36.5 s)
@@ -466,7 +379,7 @@ class Main(MovingCameraScene):
                         stroke_color="#536682",
                         stroke_width=1.2,
                     ),
-                    label("Flat (0)", 20, T.muted, limit=2.0),
+                    label("Zero net Gx", 20, T.muted, limit=2.0),
                 ).arrange(RIGHT, buff=0.12),
             )
             .arrange(RIGHT, buff=0.6)
@@ -483,3 +396,88 @@ class Main(MovingCameraScene):
             summary=summary,
         )
         self.wait(3.0)
+
+    def place_response(self, equation, raster, masks, pos, travel, settle):
+        badge = equation[-1].copy()
+        goal = raster.pixel_center(*pos)
+        # Rise clear of the equation before crossing the blank gutter.
+        self.play(badge.animate.shift(0.49 * UP).scale(0.68), run_time=0.28)
+        checkpoint(self, "lift_" + str(pos), badge=badge, equation=equation)
+        self.play(badge.animate.move_to(goal), run_time=travel - 0.28)
+        self.play(FadeOut(badge), run_time=settle)
+        masks[np.ravel_multi_index(pos, SPEC.out_shape)].set_opacity(0)
+
+    def next_patch(
+        self,
+        i,
+        pos,
+        patch,
+        prod,
+        eq,
+        note,
+    ):
+        source, dest, box, target, masks = self.source, self.dest, self.box, self.target, self.masks
+        patch_pos, prod_pos, sum_xy, note_pos = (
+            self.patch_pos,
+            self.prod_pos,
+            self.sum_xy,
+            self.note_pos,
+        )
+        detail = step_detail(*pos)
+        color = _resp_color(detail["total"])
+        replacement = _make_patch_grid(detail["patch"]).move_to(patch_pos)
+        products = _make_prod_grid(detail["products"]).move_to(prod_pos)
+        equation = _sum_equation(detail["col_sums"], detail["total"], sum_xy)
+        caption = label(
+            ["Flat region cancels out to 0", "Falling edge (bright → dark) gives -15"][i],
+            22,
+            color,
+            limit=6.4,
+        ).move_to(note_pos)
+        self.play(
+            box.animate.move_to(
+                source.current_coords().patch_center(*SPEC.origin(*pos), *SPEC.effective_shape)
+            ).set_stroke(color),
+            target.animate.move_to(dest.pixel_center(*pos)).set_stroke(color),
+            FadeOut(note),
+            run_time=0.9,
+        )
+        self.play(
+            FadeOut(VGroup(patch, prod, eq)),
+            FadeIn(VGroup(replacement, products, equation, caption)),
+            run_time=[1.25, 1.15][i],
+        )
+        checkpoint(
+            self,
+            "compute_" + str(pos),
+            patch=replacement,
+            products=products,
+            equation=equation,
+            note=caption,
+        )
+        self.wait([0.95, 0.65][i])
+        self.place_response(equation, dest, masks, pos, 0.75, [0.55, 0.5][i])
+        self.wait([0.5, 0.4][i])
+        return replacement, products, equation, caption
+
+    def sweep(self, source, dest, box, target, masks):
+        coords = source.current_coords()
+        rows, cols = SPEC.out_shape
+        box.set_stroke(T.amber)
+        target.set_stroke(T.amber)
+
+        revealed = 0
+
+        def reveal(group, alpha):
+            nonlocal revealed
+            index = min(int(alpha * rows * cols), rows * cols - 1)
+            pos = divmod(index, cols)
+            box.move_to(coords.patch_center(*SPEC.origin(*pos), *SPEC.effective_shape))
+            target.move_to(dest.pixel_center(*pos))
+            for j in range(revealed, index + 1):
+                masks[j].set_opacity(0)
+            revealed = index + 1
+
+        self.play(
+            UpdateFromAlphaFunc(VGroup(masks, box, target), reveal, rate_func=linear), run_time=4.4
+        )

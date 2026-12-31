@@ -11,13 +11,16 @@ from manim import (
     Group,
     ImageMobject,
     Rectangle,
+    UpdateFromAlphaFunc,
     VGroup,
 )
 
 from vizworkspace.components.math.grid import IndexedGrid
 from vizworkspace.design.colormaps import map_values
+from vizworkspace.design.scales import ColorScale
 from vizworkspace.design.theme import T, label
 
+from ..operators.sliding_window import indices
 from .coords import ImageCoords
 
 
@@ -32,7 +35,9 @@ def to_uint8_rgb(data, colormap="gray", vmin=None, vmax=None):
         f = arr.astype(float)
         if not np.isfinite(f).all():
             raise ValueError("RGB array contains NaN or Inf values")
-        hi = 255.0 if f.max() > 1.0 else 1.0
+        hi = 1.0 if arr.dtype.kind == "f" else 255.0
+        if not f.size or f.min() < 0 or f.max() > hi:
+            raise ValueError("Expected float RGB in [0,1] or integer RGB in [0,255]")
         return np.clip(np.rint((f / hi) * 255.0), 0, 255).astype(np.uint8)
     raise ValueError(f"Expected 2D array or (H, W, 3) RGB array, got shape {arr.shape}")
 
@@ -49,6 +54,7 @@ class ImageRaster(Group):
         vmin=None,
         vmax=None,
         pixel_scale=1,
+        color_scale=None,
         border_color=None,
         border_width=1.5,
     ):
@@ -56,9 +62,19 @@ class ImageRaster(Group):
         arr = np.asarray(data)
         if arr.ndim not in (2, 3) or arr.shape[0] == 0 or arr.shape[1] == 0:
             raise ValueError("Expected a non-empty 2D or (H, W, 3) array")
+        indices(pixel_scale)
         if pixel_scale < 1:
             raise ValueError("pixel_scale must be >= 1")
-        self.data = arr
+        self.data = arr.copy()
+        self.pixel_scale = pixel_scale
+        self.color_scale = None
+        if arr.ndim == 2:
+            self.color_scale = color_scale or ColorScale.resolve(arr, colormap, vmin, vmax)
+            colormap, vmin, vmax = (
+                self.color_scale.mode,
+                self.color_scale.low,
+                self.color_scale.high,
+            )
         self.colormap = colormap
         self.vmin = vmin
         self.vmax = vmax
@@ -91,6 +107,13 @@ class ImageRaster(Group):
         """Return ImageCoords reflecting the raster's current position and scale."""
         center = self.image.get_center()
         pitch = self.image.width / self.coords.cols
+        if not np.isclose(pitch, self.image.height / self.coords.rows) or not np.allclose(
+            self.image.points[:3],
+            center
+            + np.array([[-1, 1, 0], [1, 1, 0], [-1, -1, 0]])
+            * [self.image.width / 2, self.image.height / 2, 0],
+        ):
+            raise ValueError("Pixel overlays require an upright uniformly scaled image")
         return ImageCoords(
             self.coords.rows,
             self.coords.cols,
@@ -101,7 +124,11 @@ class ImageRaster(Group):
     def pixel_center(self, row, col):
         return self.current_coords().pixel_center(row, col)
 
-    def patch_frame(self, row, col, kernel_rows, kernel_cols, color=T.amber, stroke_width=3):
+    def patch_frame(
+        self, row, col, kernel_rows, kernel_cols, color=T.amber, stroke_width=3, allow_padding=False
+    ):
+        if not allow_padding:
+            self.check_patch(row, col, kernel_rows, kernel_cols)
         cc = self.current_coords()
         w, h = cc.patch_size(kernel_rows, kernel_cols)
         rect = Rectangle(
@@ -109,6 +136,16 @@ class ImageRaster(Group):
         )
         rect.move_to(cc.patch_center(row, col, kernel_rows, kernel_cols))
         return rect
+
+    def check_patch(self, row, col, rows, cols):
+        indices(row, col, rows, cols)
+        if (
+            min(rows, cols) <= 0
+            or min(row, col) < 0
+            or row + rows > self.shape[0]
+            or col + cols > self.shape[1]
+        ):
+            raise IndexError("Patch extends outside raster bounds")
 
     def extract_numeric_patch(
         self,
@@ -125,6 +162,7 @@ class ImageRaster(Group):
         """Build an IndexedGrid exactly aligned over a sub-region of this raster."""
         if self.data.ndim != 2:
             raise ValueError("Numeric patch extraction requires a 2D scalar raster")
+        self.check_patch(row, col, kernel_rows, kernel_cols)
         sub = self.data[row : row + kernel_rows, col : col + kernel_cols]
         if sub.shape != (kernel_rows, kernel_cols):
             raise IndexError("Patch extends outside raster bounds")
@@ -151,8 +189,13 @@ class ImageRaster(Group):
         grid.move_to(cc.patch_center(row, col, kernel_rows, kernel_cols))
         return grid
 
-    def update_values(self, new_data, *, pixel_scale=1):
+    def update_values(self, new_data, *, pixel_scale=None):
         """Return a replacement ImageMobject aligned identically to this raster."""
+        if pixel_scale is None:
+            pixel_scale = self.pixel_scale
+        indices(pixel_scale)
+        if pixel_scale != self.pixel_scale:
+            raise ValueError("Keep pixel_scale fixed during updates")
         arr = np.asarray(new_data)
         if arr.shape != self.data.shape:
             raise ValueError("Updated array shape must match existing raster")
@@ -161,11 +204,27 @@ class ImageRaster(Group):
             rgb = np.repeat(np.repeat(rgb, pixel_scale, axis=0), pixel_scale, axis=1)
         replacement = ImageMobject(rgb)
         replacement.set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])
-        replacement.stretch_to_fit_width(self.image.width)
-        replacement.stretch_to_fit_height(self.image.height)
-        replacement.move_to(self.image.get_center())
-        self.data = arr
+        replacement.points = self.image.points.copy()
         return replacement
+
+    def set_values(self, new_data):
+        """Commit pixels and data together, preserving image identity."""
+        target = self.update_values(new_data)
+        self.image.pixel_array = target.pixel_array
+        self.data = np.array(new_data, copy=True)
+        return self
+
+    def reveal_values(self, new_data):
+        """Commit a discrete result on arrival without interpolating data."""
+        data = np.array(new_data, copy=True)
+        target = self.update_values(data)
+
+        def commit(image, alpha):
+            if alpha == 1:
+                image.pixel_array = target.pixel_array.copy()
+                self.data = data
+
+        return UpdateFromAlphaFunc(self.image, commit)
 
 
 class RasterStack(Group):
@@ -181,16 +240,24 @@ class RasterStack(Group):
         vmin=None,
         vmax=None,
         border_color="#8AA0BF",
+        per_channel=False,
+        color_scale=None,
     ):
         arr = np.asarray(values)
         if arr.ndim != 3 or 0 in arr.shape or spacing <= 0:
             raise ValueError("Expected non-empty (C, H, W) array and positive spacing")
         super().__init__()
-        self.values = arr
+        if per_channel and color_scale:
+            raise ValueError("Choose a shared or per-channel scale")
+        shared = (
+            None if per_channel else color_scale or ColorScale.resolve(arr, colormap, vmin, vmax)
+        )
+        self.values = arr.copy()
         count = arr.shape[0]
         for idx in range(count):
             plane = ImageRaster(
                 arr[idx],
+                color_scale=shared,
                 pitch=pitch,
                 colormap=colormap,
                 vmin=vmin,
@@ -209,18 +276,14 @@ class RasterStack(Group):
             for idx, plane in enumerate(self)
         ]
 
-    def depth_order(self, camera_position):
-        """Return indices ordered back-to-front relative to a 3D camera position."""
-        cam = np.asarray(camera_position, dtype=float)
-        return sorted(
-            range(len(self)),
-            key=lambda i: float(np.linalg.norm(self[i].get_center() - cam)),
-            reverse=True,
-        )
+    def depth_order(self, camera_position, look_at=None):
+        from ..depth import depth_order
+
+        return depth_order(self, camera_position, look_at)
 
 
 class ZoomLocator(Group):
-    """Compact overview minimap highlighting the active inspection patch."""
+    """Snapshot overview minimap highlighting the active inspection patch."""
 
     def __init__(self, raster, row, col, kernel_rows, kernel_cols, *, width=1.6, color=T.amber):
         super().__init__()
@@ -241,6 +304,7 @@ class ZoomLocator(Group):
         self.add(mini, self.highlight)
 
     def move_focus(self, row, col, kernel_rows, kernel_cols):
+        self.mini.check_patch(row, col, kernel_rows, kernel_cols)
         cc = self.mini.current_coords()
         w, h = cc.patch_size(kernel_rows, kernel_cols)
         target = self.highlight.copy().stretch_to_fit_width(w).stretch_to_fit_height(h)
@@ -254,7 +318,7 @@ class ColorbarScale(Group):
     def __init__(
         self,
         vmin,
-        vmax,
+        vmax=None,
         *,
         mode="diverging",
         length=2.4,
@@ -264,6 +328,8 @@ class ColorbarScale(Group):
         tick_size=18,
     ):
         super().__init__()
+        scale = vmin if isinstance(vmin, ColorScale) else ColorScale(vmin, vmax, mode)
+        vmin, vmax, mode = scale.low, scale.high, scale.mode
         steps = np.linspace(vmin, vmax, 64)
         arr = steps[None, :] if horizontal else steps[::-1, None]
         rgb = to_uint8_rgb(arr, colormap=mode, vmin=vmin, vmax=vmax)

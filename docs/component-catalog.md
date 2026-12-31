@@ -25,3 +25,29 @@ Import from vizworkspace. The new examples compose native Manim objects and pres
 Study [arithmetic](../projects/attention-dot-product/scene.py), [slicing](../projects/tensor-slice/scene.py), [search](../projects/search-window/scene.py) and [tracking](../projects/render-journey/scene.py).
 
 Legacy APIs remain for archived work. Lesson.page groups titles and caption panels. ArrayView, IndexPointer and RangeHighlight display inclusive arrays. MatrixView formats values with precision and row focus. TokenRow, FlowNode, FlowEdge, flow and CodePanel serve explicitly boxed layouts. Avoid selecting them by default for new mathematical explanations.
+
+## Working with image data
+
+```python
+from vizworkspace.components.math.grid import numeric_grid
+from vizworkspace.components.spatial import ImageRaster, RasterStack, ColorbarScale
+from vizworkspace.components.operators import SlidingWindowSpec
+from vizworkspace.choreography.transfers import carry, outline
+from vizworkspace.design.scales import ColorScale
+
+scale = ColorScale(-8, 8, "diverging")
+image = ImageRaster(values, pitch=0.65, color_scale=scale)
+legend = ColorbarScale(scale)
+patch = image.extract_numeric_patch(0, 0, 2, 2, size=20)
+spec = SlidingWindowSpec(values.shape, (2, 2), stride=2)
+frame = image.patch_frame(*spec.origin(0, 0), *spec.effective_shape)
+out = numeric_grid([[4]], pitch=1)
+selection = outline(patch, [(0, 0), (0, 1)])
+transfer = carry(patch.cell(0, 0), out.cell(0, 0))
+stack = RasterStack(chw, color_scale=scale)
+```
+
+- `spec.slices(r,c)` addresses a padded array. `origin` and `taps` use original coordinates. A dilated window has gaps inside its footprint. Use `allow_padding=True` only for intentionally extended outlines.
+- Scalar arrays use resolved bounds with clipping. Constant linear data maps to the lower endpoint. Signed zero maps to the neutral center. RGB accepts HWC floats in [0,1] or integers in [0,255]. A CHW stack uses global bounds unless `per_channel=True` is selected.
+- `update_values` prepares an image target with unchanged state. `set_values` commits immediately. Play `image.reveal_values(values)` to commit on arrival. A locator is a snapshot. Rebuild it after replacing data. Keep scalar ranges fixed when comparing values.
+- Pixel overlays support upright translation and uniform scaling. `depth_order(eye, look_at)` returns indices along a viewing direction for separated planes. Add planes in that order. Test actual camera angles and occlusion. This helper does not resolve intersecting surfaces.

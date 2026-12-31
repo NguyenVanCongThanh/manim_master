@@ -5,6 +5,7 @@ import subprocess
 import sys
 from importlib.metadata import version
 
+from .core.locking import writing
 from .core.paths import ROOT, confined
 from .core.project import create, load
 from .engines.manim.profiles import PROFILES
@@ -46,7 +47,8 @@ def run(args):
     if cmd == "clean":
         cache = confined(p.output, p.output / "cache")
         if cache.exists() and cache == p.output / "cache":
-            shutil.rmtree(cache)
+            with writing(p):
+                shutil.rmtree(cache)
         return str(cache)
     if cmd == "inspect":
         return inspect(p, args.profile, motion_stats=args.motion_stats)
@@ -81,6 +83,7 @@ def main():
         TypeError,
         subprocess.CalledProcessError,
         ImportError,
+        RuntimeError,
     ) as exc:
         print(json.dumps({"error": str(exc)}) if args.json else str(exc), file=sys.stderr)
         return 1
