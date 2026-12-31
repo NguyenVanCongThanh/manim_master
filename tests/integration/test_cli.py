@@ -14,12 +14,13 @@ from vizworkspace.qa.report import inspect
 def test_cli():
     names = json.loads(subprocess.check_output(["viz", "list", "--json"]))
     assert {
-        "examples/binary-search",
-        "examples/self-attention",
-        "examples/workspace-explainer",
+        "projects/attention-dot-product",
+        "projects/search-window",
+        "projects/tensor-slice",
+        "projects/render-journey",
     } <= set(names)
     for name in names:
-        if name.startswith("examples/"):
+        if name.startswith("projects/"):
             assert project.load(name).scene.isidentifier()
     assert subprocess.run(["viz", "check", "../outside"], check=False).returncode == 1
 
@@ -101,7 +102,7 @@ def test_entry_cannot_escape_project(demo):
 def test_docs_links():
     import re
 
-    for folder in (ROOT / ".agents", ROOT / "docs", ROOT / "examples", ROOT / "projects"):
+    for folder in (ROOT / ".agents", ROOT / "docs", ROOT / "projects"):
         for file in folder.rglob("*.md"):
             for link in re.findall(r"\]\(([^)]+)\)", file.read_text()):
                 if not link.startswith(("https://", "http://", "#")):

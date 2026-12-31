@@ -1,6 +1,6 @@
 # Working in manim_master
 
-Use this repository for educational video production. The IDE agent owns research, narrative, scene design, inspection and revision. The local CLI handles repeatable filesystem, rendering and QA operations. Use English by default for every new title, label, annotation, storyboard, document, comment and response. Switch languages only on explicit request. Preserve the original Vietnamese examples as historical baselines.
+Use this repository for educational video production. The IDE agent owns research, narrative, scene design, inspection and revision. The local CLI handles repeatable filesystem, rendering and QA operations. Use English by default for every new title, label, annotation, storyboard, document, comment and response. Switch languages only on explicit request. Legacy Vietnamese examples were removed after replacement and remain in Git history (`2acc0f7`..`ea8d445`).
 
 ## Choose the smallest relevant context
 

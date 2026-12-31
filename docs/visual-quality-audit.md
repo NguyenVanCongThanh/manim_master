@@ -16,9 +16,9 @@ All three films use one Main class derived from Lesson. The timed units below ar
 
 | Film and source | Final | Frames decoded | Near-still time | Longest identified interval |
 |---|---|---:|---:|---|
-| [Self-Attention](../examples/self-attention/scene.py) | [139.97 s](../outputs/examples/self-attention/final/video.mp4) | 8,398 | 95.24 s, 68% | 64.52–68.65 s |
-| [Binary Search](../examples/binary-search/scene.py) | [65 s](../outputs/examples/binary-search/final/video.mp4) | 3,900 | 52.20 s, 80% | 23.00–30.07 s |
-| [Workspace Explainer](../examples/workspace-explainer/scene.py) | [109.97 s](../outputs/examples/workspace-explainer/final/video.mp4) | 6,598 | 74.43 s, 68% | 74.47–79.95 s |
+| `examples/self-attention/scene.py` (rev `2acc0f7`) | [139.97 s](../outputs/examples/self-attention/final/video.mp4) | 8,398 | 95.24 s, 68% | 64.52–68.65 s |
+| `examples/binary-search/scene.py` (rev `2acc0f7`) | [65 s](../outputs/examples/binary-search/final/video.mp4) | 3,900 | 52.20 s, 80% | 23.00–30.07 s |
+| `examples/workspace-explainer/scene.py` (rev `2acc0f7`) | [109.97 s](../outputs/examples/workspace-explainer/final/video.mp4) | 6,598 | 74.43 s, 68% | 74.47–79.95 s |
 
 **Method.** I checked SHA-256 against each technical report, decoded the actual 1080p60 streams locally, compared adjacent frames across all 18,896 frames, then examined representative images and time-ordered transition sequences. I did not watch every second in real-time playback. [Analysis script](../outputs/audit-motion/analyze.py) and interval lists for [attention](../outputs/audit-motion/self-attention.json), [search](../outputs/audit-motion/binary-search.json) and [architecture](../outputs/audit-motion/workspace-explainer.json) make the measurement reproducible on this machine.
 
@@ -38,7 +38,7 @@ At 59.70–60.45 s the entire working area empties. A viewer has to reconstruct 
 
 ### Before and proposed after, by beat
 
-The proposed column describes unrendered design work. It is not evidence of an improved video. Times are rounded. Compare the [original storyboard](../examples/self-attention/storyboard.md) with the [calculation](../examples/self-attention/logic.py).
+The proposed column describes unrendered design work. It is not evidence of an improved video. Times are rounded. Compare the original `examples/self-attention/storyboard.md` with `examples/self-attention/logic.py` (revision `2acc0f7`).
 
 | Seconds | Composition, geometry and type today | Motion and handoff problem | Proposed action, camera and depth | Learning check |
 |---|---|---|---|---|
@@ -190,7 +190,7 @@ The review boundary is here. No pilot implementation, shared refactor or replace
 
 ## 11. Pilot scene recommendation
 
-**Which two products create this score?** Use the original [50–70 s segment](../outputs/examples/self-attention/final/video.mp4#t=50,70), [scene](../examples/self-attention/scene.py#L66) and [numerical model](../examples/self-attention/logic.py). Create a separate project named `projects/attention-dot-product` after review. Target 20–24 seconds, English text, no audio dependency. The audience knows vector multiplication. The goal is to predict both the value and its destination.
+**Which two products create this score?** Use the original [50–70 s segment](../outputs/examples/self-attention/final/video.mp4#t=50,70), `examples/self-attention/scene.py` and `examples/self-attention/logic.py` (revision `2acc0f7`). Create a separate project named `projects/attention-dot-product` after review. Target 20–24 seconds, English text, no audio dependency. The audience knows vector multiplication. The goal is to predict both the value and its destination.
 
 | Pilot time | Operation and affected geometry | Intermediate and end state | Intended insight |
 |---|---|---|---|

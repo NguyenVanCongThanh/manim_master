@@ -50,13 +50,13 @@ def test_tensor(tmp_path):
 
 
 def test_pilot_and_asymmetric_inputs():
-    baseline = runpy.run_path(str(ROOT / "examples/self-attention/logic.py"))
     d = runpy.run_path(str(ROOT / "projects/attention-dot-product/logic.py"))
-    q, k, _, scores, *_ = baseline["attention"]()
-    np.testing.assert_equal(d["Q"], q)
-    np.testing.assert_equal(d["K"], k)
+    q, k = d["Q"], d["K"]
+    scores = q @ k.T
+    np.testing.assert_equal(q, [[1, 0], [0, 1], [1, 1]])
+    np.testing.assert_equal(k, [[1, 1], [0, 1], [1, 2]])
     assert d["products"](q, k, 1, 2) == (0, 2)
-    np.testing.assert_equal(scores, d["Q"] @ d["K"].T)
+    np.testing.assert_equal(scores, [[1, 0, 1], [1, 1, 2], [2, 1, 3]])
     for a, b in [
         (q, k),
         (
