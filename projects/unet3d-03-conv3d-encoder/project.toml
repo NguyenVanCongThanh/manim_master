@@ -1,0 +1,21 @@
+schema_version = 1
+
+[project]
+id = "unet3d-03-conv3d-encoder"
+engine = "manim"
+language = "en"
+
+[output]
+aspect_ratio = "16:9"
+
+[manim]
+entrypoint = "scene.py"
+scene = "Main"
+
+[qa]
+keyframes = [1.8, 7.0, 12.5, 19.0, 25.0, 30.0]
+duration = [28.0, 38.0]
+
+[motion]
+"3D kernel sweep" = [5.0, 14.5]
+"MaxPool 2x2x2" = [19.0, 25.0]

@@ -1,0 +1,23 @@
+[[cues]]
+id = "c1"
+start = 0.4
+end = 5.4
+text = "Up-conv expands features by scattering each voxel."
+
+[[cues]]
+id = "c2"
+start = 5.8
+end = 11.4
+text = "Kernel 3 with stride 2 overlaps and creates artifacts."
+
+[[cues]]
+id = "c3"
+start = 12.2
+end = 17.8
+text = "Upsampling from 2x8x8 alone loses crisp boundaries."
+
+[[cues]]
+id = "c4"
+start = 18.4
+end = 25.0
+text = "Fine edge coordinates were dropped during pooling."

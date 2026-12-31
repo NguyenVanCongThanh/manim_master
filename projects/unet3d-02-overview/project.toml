@@ -1,0 +1,22 @@
+schema_version = 1
+
+[project]
+id = "unet3d-02-overview"
+engine = "manim"
+language = "en"
+
+[output]
+aspect_ratio = "16:9"
+
+[manim]
+entrypoint = "scene.py"
+scene = "Main"
+
+[qa]
+keyframes = [1.5, 6.0, 11.5, 16.5, 22.0, 25.0]
+duration = [24.0, 32.0]
+
+[motion]
+"Encoder path" = [4.0, 9.0]
+"Decoder path" = [12.5, 17.0]
+"Skip bridge" = [17.5, 22.0]

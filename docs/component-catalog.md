@@ -21,6 +21,16 @@ Import from vizworkspace. The new examples compose native Manim objects and pres
 | qa.motion | `sample_times({"transfer":[1,3]},4)` | Returns start, middle and end seconds. inspect builds the offline player automatically |
 | design.theme | `label("Find 23",28,T.cyan,bold=True)` | Use a subject-specific palette and the verified font roles |
 | design.layout | `SafeFrame(margin=.05).contains(obj)` | Static 2D frame bounds |
+| design.colormaps | `map_labels(mask)` · `blend_overlay(rgb, mask, alpha=.45)` | Categorical label palette and alpha-blended segmentation masks |
+| components.operators | `SlidingWindow3DSpec(in_dhw, k_dhw, stride=1, padding=0)` · `TransposeWindowSpec(in_shape, k_shape, stride=2)` | Exact 3D `(D, H, W)` tap mapping and transposed-conv scatter/overlap counts |
+| domains.cv.medical | `window_hu(arr, "abdomen")` · `extract_multiplanar(vol, z, y, x)` · `load_ct_sample()` | CT Hounsfield Unit windowing, axial/coronal/sagittal slicing, deterministic phantom, real bundle loader |
+| domains.cv.layers | `correlate3d` · `convolve3d` · `conv3d_multi` · `max_pool3d` · `conv_transpose3d` · `trilinear_upsample3d` · `center_crop_nd` · `concat_channels` · `conv1x1_3d` | Pure NumPy 3D CNN / U-Net reference ops (`correlate3d` matches PyTorch `Conv3d` with no flip) |
+| domains.cv.metrics | `dice_score` · `iou_score` · `soft_dice_loss` · `confusion_regions` · `contour_mask` · `class_balance` | Segmentation overlap metrics, losses, TP/FP/FN region maps, and inner boundary extraction |
+| components.spatial | `VolumeSliceStack(vol, slice_indices=...)` · `VoxelGrid3D((5,5,5))` | Cairo-safe 3D stacked CT slices with wireframe bounds and fast isometric 2D-vector voxel cubes |
+| components.spatial | `SegmentationOverlay(img, mask, contour=True)` · `ErrorMapView(img, pred, gt)` · `SplitCompareRaster(left, right)` | Discrete overlay masks, TP/FP/FN error maps, and animated split-curtain comparisons |
+| components.spatial | `TensorBlock(w, h, d, title="C=32")` · `UNetDiagram(stages, bottleneck)` | PlotNeuralNet-style isometric 2D-vector tensor cuboids and symmetric Encoder–Decoder layouts |
+| choreography.network | `route_skip_arc(src, dst)` · `copy_along_skip(src, dst)` · `expand_feature_map(src, dst)` | Skip-connection paths, copy-preserving transfers, and upsampling morphs |
+| media.assemble | `viz assemble series.toml --profile preview` | Concatenate verified segment MP4s, shift SRT/VTT subtitles, emit `chapters.txt` and hash manifest |
 
 Study [arithmetic](../projects/attention-dot-product/scene.py), [slicing](../projects/tensor-slice/scene.py), [search](../projects/search-window/scene.py) and [tracking](../projects/render-journey/scene.py).
 

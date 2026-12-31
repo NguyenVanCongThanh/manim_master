@@ -1,0 +1,22 @@
+schema_version = 1
+
+[project]
+id = "unet3d-01-ct-volume"
+engine = "manim"
+language = "en"
+
+[output]
+aspect_ratio = "16:9"
+
+[manim]
+entrypoint = "scene.py"
+scene = "Main"
+
+[qa]
+keyframes = [1.5, 6.2, 10.5, 16.0, 22.0, 28.0]
+duration = [26.0, 36.0]
+
+[motion]
+"Tilt 3D stack" = [1.0, 4.8]
+"HU window contrast" = [9.5, 13.5]
+"Multi-organ reveal" = [17.0, 21.8]

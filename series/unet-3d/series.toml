@@ -1,0 +1,27 @@
+[series]
+id = "unet-3d"
+title = "3D U-Net on Real Abdominal CT"
+
+[[segments]]
+project = "projects/unet3d-01-ct-volume"
+title = "Inside a 3D CT Volume"
+
+[[segments]]
+project = "projects/unet3d-02-overview"
+title = "The 3D U-Net Blueprint"
+
+[[segments]]
+project = "projects/unet3d-03-conv3d-encoder"
+title = "3D Convolution & Encoder"
+
+[[segments]]
+project = "projects/unet3d-04-decoder-upsample"
+title = "Decoder & Lost Detail"
+
+[[segments]]
+project = "projects/unet3d-05-skip-connections"
+title = "Skip Connections (Concat)"
+
+[[segments]]
+project = "projects/unet3d-06-output-and-dice"
+title = "1x1x1 Head, 3D Mask & Dice"

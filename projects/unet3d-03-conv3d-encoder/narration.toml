@@ -1,0 +1,29 @@
+[[cues]]
+id = "c1"
+start = 0.4
+end = 5.0
+text = "A 3D kernel slides across depth, height, and width."
+
+[[cues]]
+id = "c2"
+start = 5.4
+end = 11.2
+text = "Each 3x3x3 step combines 27 neighboring CT voxels."
+
+[[cues]]
+id = "c3"
+start = 11.7
+end = 17.2
+text = "Cross-correlation (no flip) writes one output voxel."
+
+[[cues]]
+id = "c4"
+start = 18.0
+end = 23.6
+text = "2x2x2 max pooling keeps 1 winner out of 8 voxels."
+
+[[cues]]
+id = "c5"
+start = 24.1
+end = 30.2
+text = "Volume shrinks 8x per stage while channels double."

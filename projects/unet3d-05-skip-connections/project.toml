@@ -1,0 +1,22 @@
+schema_version = 1
+
+[project]
+id = "unet3d-05-skip-connections"
+engine = "manim"
+language = "en"
+
+[output]
+aspect_ratio = "16:9"
+
+[manim]
+entrypoint = "scene.py"
+scene = "Main"
+
+[qa]
+keyframes = [1.8, 6.8, 12.2, 18.0, 23.0, 28.0]
+duration = [26.0, 35.0]
+
+[motion]
+"Skip copy transfer" = [3.5, 8.8]
+"Channel concat" = [10.0, 15.5]
+"Crop vs same padding" = [16.5, 22.0]

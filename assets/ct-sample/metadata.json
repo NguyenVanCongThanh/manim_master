@@ -1,0 +1,118 @@
+{
+  "source_repo": "https://github.com/wasserth/TotalSegmentator",
+  "source_files": [
+    "example_ct_sm.nii.gz",
+    "example_seg.nii.gz",
+    "example_seg_fast.nii.gz"
+  ],
+  "license": "Apache-2.0 (TotalSegmentator reference test files)",
+  "citation": "Wasserthal et al. (2023), TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images, Radiology: Artificial Intelligence",
+  "orientation_dhw": "Z (inferior->superior), row (anterior->posterior), col (patient right->left, radiological axial)",
+  "shape_dhw": [
+    30,
+    101,
+    122
+  ],
+  "spacing_dhw_mm": [
+    3.0,
+    3.0,
+    3.0
+  ],
+  "hu_range": [
+    -1100,
+    1207
+  ],
+  "featured_z": 24,
+  "roi_origin_dhw": [
+    14,
+    11,
+    11
+  ],
+  "roi_shape_dhw": [
+    16,
+    64,
+    64
+  ],
+  "classes": {
+    "0": "background",
+    "1": "liver",
+    "2": "spleen",
+    "3": "kidney",
+    "4": "aorta"
+  },
+  "voxel_counts": {
+    "background": 312954,
+    "liver": 38634,
+    "spleen": 9452,
+    "kidney": 7623,
+    "aorta": 997
+  },
+  "source_nifti_ct": {
+    "shape_xyz": [
+      122,
+      101,
+      30
+    ],
+    "spacing_xyz_mm": [
+      3.0,
+      3.0,
+      3.0
+    ],
+    "sform_code": 2,
+    "srows": [
+      [
+        3.0,
+        0.0,
+        0.0,
+        -177.9563
+      ],
+      [
+        0.0,
+        3.0,
+        0.0,
+        11.319
+      ],
+      [
+        0.0,
+        0.0,
+        3.0,
+        94.3018
+      ]
+    ],
+    "datatype": 4
+  },
+  "source_nifti_seg": {
+    "shape_xyz": [
+      122,
+      101,
+      30
+    ],
+    "spacing_xyz_mm": [
+      3.0,
+      3.0,
+      3.0
+    ],
+    "sform_code": 2,
+    "srows": [
+      [
+        3.0,
+        0.0,
+        0.0,
+        -177.9563
+      ],
+      [
+        0.0,
+        3.0,
+        0.0,
+        11.319
+      ],
+      [
+        0.0,
+        0.0,
+        3.0,
+        94.3018
+      ]
+    ],
+    "datatype": 2
+  }
+}

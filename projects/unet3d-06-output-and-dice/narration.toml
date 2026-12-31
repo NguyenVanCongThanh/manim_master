@@ -1,0 +1,29 @@
+[[cues]]
+id = "c1"
+start = 0.4
+end = 6.0
+text = "A 1x1x1 conv turns 32 features into class logits."
+
+[[cues]]
+id = "c2"
+start = 6.5
+end = 11.8
+text = "Softmax and argmax assign one class to every voxel."
+
+[[cues]]
+id = "c3"
+start = 12.6
+end = 18.8
+text = "Dice and IoU score real overlap across the volume."
+
+[[cues]]
+id = "c4"
+start = 19.3
+end = 24.4
+text = "Tiny organs need Dice because accuracy is misleading."
+
+[[cues]]
+id = "c5"
+start = 25.0
+end = 31.5
+text = "3D U-Net segments the whole volume in one pass."

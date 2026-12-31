@@ -1,0 +1,21 @@
+schema_version = 1
+
+[project]
+id = "unet3d-04-decoder-upsample"
+engine = "manim"
+language = "en"
+
+[output]
+aspect_ratio = "16:9"
+
+[manim]
+entrypoint = "scene.py"
+scene = "Main"
+
+[qa]
+keyframes = [1.8, 6.5, 11.5, 17.5, 22.5, 26.0]
+duration = [25.0, 34.0]
+
+[motion]
+"Overlap grid compare" = [3.5, 10.0]
+"Split curtain reveal" = [15.0, 23.0]

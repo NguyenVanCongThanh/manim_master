@@ -96,3 +96,73 @@ def map_values(data, mode="gray", vmin=None, vmax=None):
         else:
             raise ValueError(f"Unsupported colormap mode: {mode}")
     return np.clip(np.rint(rgb * 255.0), 0, 255).astype(np.uint8)
+
+
+# Categorical colors for discrete segmentation masks (0 reserved for background).
+DEFAULT_CLASS_PALETTE: dict[int, tuple[int, int, int]] = {
+    0: (11, 16, 32),
+    1: (74, 222, 128),  # Liver / primary target (green)
+    2: (167, 139, 250),  # Spleen / secondary target (purple)
+    3: (56, 189, 248),  # Kidney / tertiary target (cyan)
+    4: (251, 113, 133),  # Aorta / vessel / lesion (red)
+    5: (251, 191, 36),  # Extra organ / bone (amber)
+}
+
+
+def _palette_rgb(value):
+    if isinstance(value, str):
+        r, g, b = hex_to_rgb(value)
+        return np.array([round(r * 255), round(g * 255), round(b * 255)], dtype=np.uint8)
+    arr = np.asarray(value, dtype=int)
+    if arr.shape != (3,) or arr.min() < 0 or arr.max() > 255:
+        raise ValueError(f"Expected #RRGGBB or RGB triple in [0, 255], got {value!r}")
+    return arr.astype(np.uint8)
+
+
+def map_labels(labels, palette=None, *, background_color=None):
+    """Map a 2D integer label array to a contiguous uint8 RGB image."""
+    arr = np.asarray(labels)
+    if arr.ndim != 2 or arr.size == 0:
+        raise ValueError("Expected a non-empty 2D integer label array")
+    if arr.dtype.kind not in ("i", "u", "b"):
+        raise ValueError("Expected integer or boolean label array")
+    ids = arr.astype(int)
+    lut = DEFAULT_CLASS_PALETTE if palette is None else palette
+    bg = _palette_rgb(
+        background_color if background_color is not None else lut.get(0, (11, 16, 32))
+    )
+    out = np.broadcast_to(bg, (*ids.shape, 3)).copy()
+    for cls_id in np.unique(ids):
+        if cls_id == 0 and background_color is not None:
+            continue
+        if int(cls_id) not in lut:
+            raise KeyError(f"Missing color for label id {int(cls_id)}")
+        out[ids == cls_id] = _palette_rgb(lut[int(cls_id)])
+    return np.ascontiguousarray(out, dtype=np.uint8)
+
+
+def blend_overlay(base_rgb, mask, palette=None, *, alpha=0.45, ignore_zero=True):
+    """Alpha-blend discrete class masks onto a uint8 (H, W, 3) base image."""
+    base = np.asarray(base_rgb, dtype=float)
+    labels = np.asarray(mask)
+    if base.ndim != 3 or base.shape[2] != 3:
+        raise ValueError(f"Expected (H, W, 3) base image, got {base.shape}")
+    if labels.shape != base.shape[:2]:
+        raise ValueError(f"Mask shape {labels.shape} does not match image {base.shape[:2]}")
+    if labels.dtype.kind not in ("i", "u", "b"):
+        raise ValueError("Expected integer or boolean mask")
+    if not (0.0 <= alpha <= 1.0):
+        raise ValueError("alpha must be in [0, 1]")
+    lut = DEFAULT_CLASS_PALETTE if palette is None else palette
+    out = base.copy()
+    ids = labels.astype(int)
+    for cls_id in np.unique(ids):
+        cid = int(cls_id)
+        if ignore_zero and cid == 0:
+            continue
+        if cid not in lut:
+            raise KeyError(f"Missing color for label id {cid}")
+        color = _palette_rgb(lut[cid]).astype(float)
+        sel = ids == cid
+        out[sel] = (1.0 - alpha) * out[sel] + alpha * color
+    return np.clip(np.rint(out), 0, 255).astype(np.uint8)

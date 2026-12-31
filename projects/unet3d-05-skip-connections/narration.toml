@@ -1,0 +1,29 @@
+[[cues]]
+id = "c1"
+start = 0.4
+end = 5.4
+text = "Skip connections copy high-res encoder features across."
+
+[[cues]]
+id = "c2"
+start = 5.9
+end = 11.4
+text = "They concatenate along channels, not elementwise add."
+
+[[cues]]
+id = "c3"
+start = 12.0
+end = 17.6
+text = "64 skip plus 64 decoder channels become 128."
+
+[[cues]]
+id = "c4"
+start = 18.2
+end = 23.4
+text = "Valid conv crops borders; same padding skips cropping."
+
+[[cues]]
+id = "c5"
+start = 24.0
+end = 28.2
+text = "Context plus fine edges yield crisp 3D contours."

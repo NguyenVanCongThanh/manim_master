@@ -1,0 +1,29 @@
+[[cues]]
+id = "c1"
+start = 0.4
+end = 4.5
+text = "3D U-Net bends a CNN into a symmetric U."
+
+[[cues]]
+id = "c2"
+start = 4.8
+end = 10.2
+text = "Down the encoder, space shrinks while channels grow."
+
+[[cues]]
+id = "c3"
+start = 10.6
+end = 14.5
+text = "The bottleneck encodes global 3D organ context."
+
+[[cues]]
+id = "c4"
+start = 14.9
+end = 19.2
+text = "The decoder expands features back to voxel size."
+
+[[cues]]
+id = "c5"
+start = 19.6
+end = 25.0
+text = "Skip connections carry fine detail across the U."
