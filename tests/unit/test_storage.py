@@ -348,6 +348,7 @@ def test_cli_storage_dispatch(demo):
                 profile="mid",
                 file="video.mp4",
                 expires=120,
+                series=False,
             )
         )
         assert "exp=120" in shared["url"]

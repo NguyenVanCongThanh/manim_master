@@ -73,7 +73,33 @@ uv run viz share projects/attention-dot-product --profile final --expires 86400
 # Push or pull an assembled series (auto-detected for series/* or *.toml)
 uv run viz push series/unet-3d/series.toml --profile final
 uv run viz pull series/unet-3d/series.toml --profile final
+
+# Generate a presigned URL for an assembled series
+uv run viz share series/unet-3d/series.toml --profile final --expires 86400
 ```
+
+## Web viewer & local HTTP API
+
+Launch the loopback-only reviewer and Backblaze B2 console:
+
+```sh
+uv run viz view
+```
+
+The UI merges local renders (`outputs/projects/`, `outputs/series/`) with remote Backblaze B2 objects so each profile shows **Synced**, **Local only**, or **Cloud only**. It includes playback speed presets, A–B loop controls, contact sheet previews, metadata inspection, one-click push/pull jobs, presigned share link generation with clipboard copy, and live transfer job tracking.
+
+All API routes are served on `127.0.0.1` only. `POST` requests require the `X-Viz-Request: 1` header and a local `Origin` (when sent) to prevent cross-site requests.
+
+| Method & Route | Purpose |
+| --- | --- |
+| `GET /api/videos` | List local project profiles |
+| `GET /api/series` | List local assembled series profiles |
+| `GET /api/storage/status` | Check B2 configuration and read-only connectivity (never returns secrets) |
+| `GET /api/storage/remote` | Summarize remote `renders/`, `series/`, and `bundles/` |
+| `POST /api/storage/push` | Queue a background push job (`202 Accepted` with `job_id`) |
+| `POST /api/storage/pull` | Queue a background pull job (`202 Accepted` with `job_id`) |
+| `POST /api/storage/share` | Generate a presigned GET URL for a project or series artifact |
+| `GET /api/jobs` / `GET /api/jobs/<id>` | Poll background transfer job status and summaries |
 
 ## Lifecycle rules (cost control)
 

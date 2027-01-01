@@ -99,9 +99,18 @@ def run(args):
             include_frames=args.include_frames,
         )
     if cmd == "share":
-        from .storage import S3Storage, load_storage_config, share_project
+        from .storage import S3Storage, load_storage_config, share_project, share_series
 
         storage = S3Storage(load_storage_config())
+        is_series = args.series or args.name.endswith(".toml") or args.name.startswith("series/")
+        if is_series:
+            return share_series(
+                storage,
+                args.name,
+                args.profile,
+                filename=args.file,
+                expires_in=args.expires,
+            )
         p = load(args.name)
         return share_project(
             storage,
@@ -223,6 +232,7 @@ def main():
         if cmd == "share":
             sub.add_argument("--expires", type=int, default=86400)
             sub.add_argument("--file", default="video.mp4")
+            sub.add_argument("--series", action="store_true")
         if cmd == "inspect":
             sub.add_argument("--motion-stats", action="store_true")
         if cmd == "bundle":

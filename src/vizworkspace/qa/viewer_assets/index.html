@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vizworkspace Viewer &amp; B2 Console</title>
+<link rel="stylesheet" href="/viewer.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot" aria-hidden="true"></span>
+    <h1>vizworkspace</h1>
+    <span class="brand-sub">Viewer &amp; B2 Console</span>
+  </div>
+  <div class="topbar-actions">
+    <span id="b2-badge" class="badge badge-muted">Checking B2...</span>
+    <button id="refresh-btn" type="button" class="btn btn-secondary">Refresh</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="seg-tabs" role="tablist" aria-label="Catalog kind">
+      <button type="button" id="tab-projects" class="seg-tab active" data-kind="project">Projects</button>
+      <button type="button" id="tab-series" class="seg-tab" data-kind="series">Series</button>
+    </div>
+
+    <div class="filters">
+      <input id="search-input" type="search" placeholder="Search id..." autocomplete="off">
+      <div class="filter-row">
+        <select id="profile-filter" aria-label="Filter by profile">
+          <option value="all">All profiles</option>
+          <option value="final">final</option>
+          <option value="mid">mid</option>
+          <option value="review">review</option>
+          <option value="preview">preview</option>
+          <option value="smoke">smoke</option>
+        </select>
+        <select id="sync-filter" aria-label="Filter by sync status">
+          <option value="all">All status</option>
+          <option value="synced">Synced</option>
+          <option value="local">Local only</option>
+          <option value="cloud">Cloud only</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="catalog-summary" class="catalog-summary"></div>
+    <ul id="catalog-list" class="catalog-list" aria-label="Rendered items"></ul>
+  </aside>
+
+  <main class="stage">
+    <section id="empty-state" class="panel empty-state">
+      <h2>Select a rendered video</h2>
+      <p>Choose a project or series from the left sidebar to review playback, inspect contact sheets, or sync with Backblaze B2.</p>
+    </section>
+
+    <section id="detail-view" class="detail-view hidden">
+      <div class="detail-header">
+        <div>
+          <div class="title-row">
+            <h2 id="item-title"></h2>
+            <span id="item-profile" class="badge badge-info"></span>
+            <span id="item-sync" class="badge badge-muted"></span>
+          </div>
+          <p id="item-meta" class="muted"></p>
+        </div>
+        <div id="header-actions" class="header-actions"></div>
+      </div>
+
+      <div id="player-card" class="panel player-card">
+        <video id="video-player" controls preload="metadata" playsinline></video>
+        <div class="transport-bar">
+          <div class="speed-group" aria-label="Playback speed">
+            <span class="label">Speed</span>
+            <button type="button" class="btn-chip" data-speed="0.25">0.25x</button>
+            <button type="button" class="btn-chip" data-speed="0.5">0.5x</button>
+            <button type="button" class="btn-chip active" data-speed="1">1x</button>
+            <button type="button" class="btn-chip" data-speed="1.5">1.5x</button>
+          </div>
+          <div class="loop-group" aria-label="A-B loop controls">
+            <button type="button" id="loop-a-btn" class="btn-chip">Set A</button>
+            <button type="button" id="loop-b-btn" class="btn-chip">Set B</button>
+            <button type="button" id="loop-toggle-btn" class="btn-chip">Loop A-B</button>
+            <button type="button" id="loop-clear-btn" class="btn-chip">Clear</button>
+            <span id="loop-readout" class="muted mono"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="cloud-only-card" class="panel cloud-only-card hidden">
+        <h3>Available on Backblaze B2 only</h3>
+        <p class="muted">Pull this profile to your local workspace to play it in the viewer and inspect metadata.</p>
+        <button type="button" id="cloud-pull-btn" class="btn btn-primary">Pull from B2</button>
+      </div>
+
+      <div class="sub-tabs" role="tablist" aria-label="Detail panels">
+        <button type="button" class="sub-tab active" data-panel="b2">B2 Cloud Actions</button>
+        <button type="button" class="sub-tab" data-panel="sheets">Contact Sheets</button>
+        <button type="button" class="sub-tab" data-panel="meta">Technical &amp; Manifest</button>
+      </div>
+
+      <section id="panel-b2" class="panel sub-panel">
+        <div class="cloud-grid">
+          <div class="action-box">
+            <h3>Push to B2</h3>
+            <p class="muted">Upload deliverables idempotently using SHA-256 metadata.</p>
+            <label class="checkbox-row" id="opt-bundle-row">
+              <input id="opt-bundle" type="checkbox">
+              <span>Include portable <code>.viz.zip</code> bundle</span>
+            </label>
+            <label class="checkbox-row" id="opt-frames-row">
+              <input id="opt-frames" type="checkbox">
+              <span>Include extracted <code>frames/*.png</code></span>
+            </label>
+            <label class="checkbox-row">
+              <input id="opt-push-force" type="checkbox">
+              <span>Force re-upload unchanged files</span>
+            </label>
+            <button type="button" id="push-btn" class="btn btn-primary">Push to B2</button>
+          </div>
+
+          <div class="action-box">
+            <h3>Pull from B2</h3>
+            <p class="muted">Download cloud artifacts into <code>outputs/</code> with POSIX locking.</p>
+            <label class="checkbox-row" id="opt-pull-frames-row">
+              <input id="opt-pull-frames" type="checkbox">
+              <span>Include <code>frames/*.png</code></span>
+            </label>
+            <label class="checkbox-row">
+              <input id="opt-pull-force" type="checkbox">
+              <span>Force overwrite local files</span>
+            </label>
+            <button type="button" id="pull-btn" class="btn btn-secondary">Pull from B2</button>
+          </div>
+
+          <div class="action-box action-box-wide">
+            <h3>Share Presigned Link</h3>
+            <p class="muted">Generate a temporary read-only link directly from Backblaze B2.</p>
+            <div class="share-controls">
+              <select id="share-file" aria-label="Artifact file">
+                <option value="video.mp4">video.mp4</option>
+                <option value="manifest.json">manifest.json</option>
+                <option value="subtitles.vtt">subtitles.vtt</option>
+                <option value="subtitles.srt">subtitles.srt</option>
+                <option value="chapters.txt">chapters.txt</option>
+                <option value="thumbnail.png">thumbnail.png</option>
+                <option value="technical.json">technical.json</option>
+              </select>
+              <select id="share-expiry" aria-label="Link expiration">
+                <option value="3600">1 hour</option>
+                <option value="86400" selected>24 hours</option>
+                <option value="604800">7 days</option>
+              </select>
+              <button type="button" id="share-btn" class="btn btn-primary">Generate Share Link</button>
+            </div>
+            <div id="share-output" class="share-output hidden">
+              <input id="share-url" type="text" readonly aria-label="Presigned URL">
+              <button type="button" id="copy-share-btn" class="btn btn-secondary">Copy Link</button>
+            </div>
+            <p id="share-error" class="error-text hidden"></p>
+          </div>
+        </div>
+        <div id="bundles-box" class="bundles-box hidden">
+          <h4>Uploaded Bundles</h4>
+          <ul id="bundles-list" class="bundle-list"></ul>
+        </div>
+      </section>
+
+      <section id="panel-sheets" class="panel sub-panel hidden">
+        <div id="sheets-grid" class="sheets-grid"></div>
+      </section>
+
+      <section id="panel-meta" class="panel sub-panel hidden">
+        <pre id="meta-json" class="meta-json mono"></pre>
+      </section>
+    </section>
+
+    <section class="panel jobs-panel">
+      <div class="jobs-header">
+        <h3>Activity &amp; Transfer Jobs</h3>
+        <span id="jobs-status" class="muted"></span>
+      </div>
+      <ul id="jobs-list" class="jobs-list"></ul>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script src="/viewer.js" defer></script>
+</body>
+</html>
