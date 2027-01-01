@@ -56,7 +56,7 @@ class ImageRaster(Group):
         pixel_scale=1,
         color_scale=None,
         border_color=None,
-        border_width=1.5,
+        border_width=T.strokes.thin,
     ):
         super().__init__()
         arr = np.asarray(data)
@@ -125,7 +125,14 @@ class ImageRaster(Group):
         return self.current_coords().pixel_center(row, col)
 
     def patch_frame(
-        self, row, col, kernel_rows, kernel_cols, color=T.amber, stroke_width=3, allow_padding=False
+        self,
+        row,
+        col,
+        kernel_rows,
+        kernel_cols,
+        color=T.yellow,
+        stroke_width=T.strokes.emphasis,
+        allow_padding=False,
     ):
         if not allow_padding:
             self.check_patch(row, col, kernel_rows, kernel_cols)
@@ -239,7 +246,7 @@ class RasterStack(Group):
         colormap="sequential",
         vmin=None,
         vmax=None,
-        border_color="#8AA0BF",
+        border_color=T.border_strong,
         per_channel=False,
         color_scale=None,
     ):
@@ -263,7 +270,7 @@ class RasterStack(Group):
                 vmin=vmin,
                 vmax=vmax,
                 border_color=border_color,
-                border_width=1.2,
+                border_width=T.strokes.thin,
             )
             plane.shift(OUT * ((count - 1) / 2.0 - idx) * spacing)
             self.add(plane)
@@ -295,11 +302,11 @@ class ZoomLocator(Group):
             vmin=raster.vmin,
             vmax=raster.vmax,
             border_color=T.muted,
-            border_width=1.2,
+            border_width=T.strokes.thin,
         )
         self.mini = mini
         self.highlight = mini.patch_frame(
-            row, col, kernel_rows, kernel_cols, color=color, stroke_width=2.5
+            row, col, kernel_rows, kernel_cols, color=color, stroke_width=T.strokes.connector
         )
         self.add(mini, self.highlight)
 
@@ -340,8 +347,8 @@ class ColorbarScale(Group):
         frame = Rectangle(
             width=ramp.width,
             height=ramp.height,
-            stroke_color=T.muted,
-            stroke_width=1.0,
+            stroke_color=T.border_default,
+            stroke_width=T.strokes.thin,
             fill_opacity=0,
         )
         self.add(ramp, frame)

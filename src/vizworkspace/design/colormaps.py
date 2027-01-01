@@ -1,27 +1,29 @@
-"""Perceptually clear color scales and WCAG contrast helpers."""
+"""Perceptually clear color scales and WCAG contrast helpers synced to Theme tokens."""
 
 import numpy as np
 
-# Compact RGB control points (0..1) keeping strong legibility in grayscale.
+from .theme import T
+
+# Compact RGB control points (0..1) keeping strong legibility in grayscale on dark ground.
 _SEQUENTIAL_STOPS = np.array(
     [
-        [0.05, 0.08, 0.16],
-        [0.14, 0.30, 0.48],
-        [0.16, 0.57, 0.62],
-        [0.52, 0.80, 0.58],
-        [0.98, 0.94, 0.66],
+        [0.03, 0.05, 0.09],
+        [0.14, 0.42, 0.56],  # 3B1B BLUE_E
+        [0.35, 0.77, 0.87],  # 3B1B BLUE_C
+        [0.51, 0.76, 0.40],  # 3B1B GREEN_C
+        [0.97, 0.85, 0.44],  # 3B1B YELLOW_C
     ],
     dtype=float,
 )
 
-# Cool negative -> neutral dark/slate -> warm positive (for kernels and gradients).
+# Cool negative (3B1B BLUE) -> obsidian neutral -> warm positive (3B1B GOLD/RED).
 _DIVERGING_STOPS = np.array(
     [
-        [0.24, 0.56, 0.96],
-        [0.15, 0.25, 0.42],
-        [0.09, 0.13, 0.21],
-        [0.49, 0.26, 0.15],
-        [0.99, 0.64, 0.24],
+        [0.35, 0.77, 0.87],
+        [0.14, 0.31, 0.44],
+        [0.06, 0.08, 0.12],
+        [0.48, 0.27, 0.14],
+        [0.94, 0.67, 0.37],
     ],
     dtype=float,
 )
@@ -39,6 +41,10 @@ def hex_to_rgb(hex_color):
     if len(value) != 6:
         raise ValueError(f"Expected #RRGGBB color: {hex_color}")
     return tuple(int(value[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+
+def hex_to_rgb255(hex_color):
+    return tuple(round(c * 255) for c in hex_to_rgb(hex_color))
 
 
 def rgb_to_hex(rgb):
@@ -98,21 +104,20 @@ def map_values(data, mode="gray", vmin=None, vmax=None):
     return np.clip(np.rint(rgb * 255.0), 0, 255).astype(np.uint8)
 
 
-# Categorical colors for discrete segmentation masks (0 reserved for background).
+# Categorical colors synced directly to the active Theme tokens (0 reserved for background).
 DEFAULT_CLASS_PALETTE: dict[int, tuple[int, int, int]] = {
-    0: (11, 16, 32),
-    1: (74, 222, 128),  # Liver / primary target (green)
-    2: (167, 139, 250),  # Spleen / secondary target (purple)
-    3: (56, 189, 248),  # Kidney / tertiary target (cyan)
-    4: (251, 113, 133),  # Aorta / vessel / lesion (red)
-    5: (251, 191, 36),  # Extra organ / bone (amber)
+    0: hex_to_rgb255(T.bg),
+    1: hex_to_rgb255(T.green),  # Liver / primary target
+    2: hex_to_rgb255(T.purple),  # Spleen / secondary target
+    3: hex_to_rgb255(T.blue),  # Kidney / tertiary target
+    4: hex_to_rgb255(T.red),  # Aorta / vessel / lesion
+    5: hex_to_rgb255(T.amber),  # Extra organ / bone
 }
 
 
 def _palette_rgb(value):
     if isinstance(value, str):
-        r, g, b = hex_to_rgb(value)
-        return np.array([round(r * 255), round(g * 255), round(b * 255)], dtype=np.uint8)
+        return np.array(hex_to_rgb255(value), dtype=np.uint8)
     arr = np.asarray(value, dtype=int)
     if arr.shape != (3,) or arr.min() < 0 or arr.max() > 255:
         raise ValueError(f"Expected #RRGGBB or RGB triple in [0, 255], got {value!r}")
@@ -129,7 +134,7 @@ def map_labels(labels, palette=None, *, background_color=None):
     ids = arr.astype(int)
     lut = DEFAULT_CLASS_PALETTE if palette is None else palette
     bg = _palette_rgb(
-        background_color if background_color is not None else lut.get(0, (11, 16, 32))
+        background_color if background_color is not None else lut.get(0, hex_to_rgb255(T.bg))
     )
     out = np.broadcast_to(bg, (*ids.shape, 3)).copy()
     for cls_id in np.unique(ids):

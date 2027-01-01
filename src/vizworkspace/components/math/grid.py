@@ -75,7 +75,9 @@ class IndexedGrid(VGroup):
                 if is_pad:
                     outline = DashedVMobject(
                         Square(
-                            side_length=pitch * 0.94, stroke_color=T.muted, stroke_width=1.4
+                            side_length=pitch * 0.94,
+                            stroke_color=T.border_strong,
+                            stroke_width=T.strokes.thin,
                         ).move_to(point),
                         num_dashes=10,
                     )
@@ -93,10 +95,10 @@ class IndexedGrid(VGroup):
                         and cell_fill.startswith("#")
                     ):
                         fg = (
-                            "#091321"
-                            if contrast_ratio("#091321", cell_fill)
-                            >= contrast_ratio("#F8FAFC", cell_fill)
-                            else "#F8FAFC"
+                            T.border_dark
+                            if contrast_ratio(T.border_dark, cell_fill)
+                            >= contrast_ratio(T.white, cell_fill)
+                            else T.white
                         )
                     if renderer == "tex":
                         glyph = MathTex(text, font_size=size, color=fg)
@@ -121,9 +123,9 @@ class IndexedGrid(VGroup):
                 corner = side * (m * pitch / 2 + 0.06)
                 a, b = corner + UP * n * pitch / 2, corner + DOWN * n * pitch / 2
                 self.add(
-                    VMobject(color=T.muted, stroke_width=2).set_points_as_corners(
-                        [a - side * 0.14, a, b, b - side * 0.14]
-                    )
+                    VMobject(
+                        color=T.border_strong, stroke_width=T.strokes.normal
+                    ).set_points_as_corners([a - side * 0.14, a, b, b - side * 0.14])
                 )
 
     def cell(self, i, j):
@@ -149,7 +151,7 @@ def numeric_grid(values, pitch=0.85, size=32, **kwargs):
         size=size,
         brackets=False,
         renderer="text",
-        slot_stroke_color="#536682",
-        slot_stroke_width=1.6,
+        slot_stroke_color=T.border_default,
+        slot_stroke_width=T.strokes.thin,
         **kwargs,
     )

@@ -19,8 +19,12 @@ def doctor():
     checks["python"] = sys.version.split()[0]
     checks["manim"] = version("manim")
     if checks["fc-match"]:
-        for font in ("Noto Sans", "DejaVu Sans Mono"):
-            checks[font] = font in subprocess.check_output(["fc-match", font], text=True)
+        from .design.theme import T, available_fonts, register_bundled_fonts
+
+        register_bundled_fonts()
+        installed = available_fonts()
+        for font in (T.font, T.mono):
+            checks[font] = font in installed
     import cairo
     import manimpango
 

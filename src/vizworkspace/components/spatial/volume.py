@@ -37,8 +37,8 @@ class VolumeSliceStack(Group):
         vmax=None,
         slice_indices=None,
         show_box=True,
-        box_color="#5B7090",
-        box_width=1.4,
+        box_color=T.border_strong,
+        box_width=T.strokes.thin,
         slice_border_color=None,
     ):
         super().__init__()
@@ -85,7 +85,7 @@ class VolumeSliceStack(Group):
                     width=self.slice_width,
                     height=self.slice_height,
                     stroke_color=slice_border_color,
-                    stroke_width=1.0,
+                    stroke_width=T.strokes.hairline,
                     fill_opacity=0,
                 )
                 item.add(border)
@@ -126,7 +126,7 @@ class VolumeSliceStack(Group):
     def slice_center(self, slot_idx):
         return self.slices[slot_idx].get_center()
 
-    def highlight_frame(self, slot_idx, *, color=T.amber, stroke_width=3.2):
+    def highlight_frame(self, slot_idx, *, color=T.yellow, stroke_width=T.strokes.emphasis):
         rect = Rectangle(
             width=self.slice_width + 0.04,
             height=self.slice_height + 0.04,
@@ -183,9 +183,9 @@ class VoxelGrid3D(VGroup):
         *,
         voxel_size=0.38,
         gap=0.05,
-        fill_color="#23334F",
-        stroke_color="#5B7090",
-        stroke_width=1.0,
+        fill_color=T.surface_alt,
+        stroke_color=T.border_default,
+        stroke_width=T.strokes.hairline,
         opacity=0.92,
         iso_x=(0.86, 0.0),
         iso_y=(0.0, -0.86),

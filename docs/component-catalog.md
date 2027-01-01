@@ -29,7 +29,12 @@ Import from vizworkspace. The new examples compose native Manim objects and pres
 | components.spatial | `VolumeSliceStack(vol, slice_indices=...)` · `VoxelGrid3D((5,5,5))` | Cairo-safe 3D stacked CT slices with wireframe bounds and fast isometric 2D-vector voxel cubes |
 | components.spatial | `SegmentationOverlay(img, mask, contour=True)` · `ErrorMapView(img, pred, gt)` · `SplitCompareRaster(left, right)` | Discrete overlay masks, TP/FP/FN error maps, and animated split-curtain comparisons |
 | components.spatial | `TensorBlock(w, h, d, title="C=32")` · `UNetDiagram(stages, bottleneck)` | PlotNeuralNet-style isometric 2D-vector tensor cuboids and symmetric Encoder–Decoder layouts |
-| choreography.network | `route_skip_arc(src, dst)` · `copy_along_skip(src, dst)` · `expand_feature_map(src, dst)` | Skip-connection paths, copy-preserving transfers, and upsampling morphs |
+| choreography.network | `route_skip_arc(src, dst, glow=True)` · `copy_along_skip(src, dst)` · `expand_feature_map(src, dst)` | Skip-connection paths (with optional optical halo), copy-preserving transfers, and upsampling morphs |
+| choreography.camera | `CameraRig(scene, FRONT)` · `HERO_ISO` · `ELEVATED_HERO` · `rig.prepare_fixed(...)` | Smooth `ThreeDScene` camera poses, ambient drift, depth-order refresh, and non-flashing HUD registration |
+| choreography.effects | `hud_header(...)` · `MeterBar(...)` · `glow_stroke(...)` · `passing_pulse(...)` · `subtle_floor_grid(...)` | Unified 3B1B-style serif headers, smooth gauges, optical bloom halos, flow pulses, and 3D reference grids |
+| components.spatial | `PrismBlock3D(...)` · `UNet3D(stages, bottleneck)` · `net.rebuild_paths()` | True 3D volumetric tensor slabs and symmetric U-Net architectures for `ThreeDScene` |
+| design.theme | `T` (`CLASSIC_3B1B`), `S` (`Strokes`), `TS` (`TypeScale`), `apply_theme(scene)`, `label(...)`, `tex(...)` | Pure-Python global palette, border hierarchy, stroke scale, and automatic `Latin Modern Roman`/`Mono` registration |
+| media.sfx | `cue(scene, "chime")` · `ambient_bed(scene, 30.0)` · `generate_cue("whoosh")` | Deterministic 48 kHz procedural sound-design cues (`tick`, `pop`, `whoosh`, `pulse`, `chime`, `resolve`, `ambient_pad`) |
 | media.assemble | `viz assemble series.toml --profile preview` | Concatenate verified segment MP4s, shift SRT/VTT subtitles, emit `chapters.txt` and hash manifest |
 
 Study [arithmetic](../projects/attention-dot-product/scene.py), [slicing](../projects/tensor-slice/scene.py), [search](../projects/search-window/scene.py) and [tracking](../projects/render-journey/scene.py).

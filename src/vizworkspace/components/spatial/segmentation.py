@@ -15,7 +15,12 @@ from manim import (
     VGroup,
 )
 
-from vizworkspace.design.colormaps import DEFAULT_CLASS_PALETTE, blend_overlay, rgb_to_hex
+from vizworkspace.design.colormaps import (
+    DEFAULT_CLASS_PALETTE,
+    blend_overlay,
+    hex_to_rgb255,
+    rgb_to_hex,
+)
 from vizworkspace.design.theme import T, label
 from vizworkspace.domains.cv.metrics import confusion_regions, contour_mask
 
@@ -23,10 +28,10 @@ from .coords import ImageCoords
 from .raster import to_uint8_rgb
 
 ERROR_PALETTE: dict[int, tuple[int, int, int]] = {
-    0: (11, 16, 32),  # TN (ignored over base CT)
-    1: (74, 222, 128),  # TP (green)
-    2: (251, 191, 36),  # FP (amber)
-    3: (251, 113, 133),  # FN (red)
+    0: hex_to_rgb255(T.bg),  # TN (ignored over base CT)
+    1: hex_to_rgb255(T.green),  # TP
+    2: hex_to_rgb255(T.amber),  # FP
+    3: hex_to_rgb255(T.red),  # FN
 }
 
 
@@ -63,8 +68,8 @@ class SegmentationOverlay(Group):
         palette=None,
         alpha=0.45,
         contour=False,
-        border_color="#475B7A",
-        border_width=1.4,
+        border_color=T.border_default,
+        border_width=T.strokes.thin,
     ):
         super().__init__()
         self.base_rgb = to_uint8_rgb(base_data, colormap=colormap, vmin=vmin, vmax=vmax)
@@ -159,7 +164,7 @@ class ErrorMapView(SegmentationOverlay):
         vmin=None,
         vmax=None,
         alpha=0.68,
-        border_color="#475B7A",
+        border_color=T.border_default,
     ):
         regions = confusion_regions(pred_mask, gt_mask)
         super().__init__(
@@ -201,8 +206,8 @@ class SplitCompareRaster(Group):
         *,
         pitch=0.05,
         split=0.5,
-        divider_color=T.amber,
-        border_color="#475B7A",
+        divider_color=T.yellow,
+        border_color=T.border_default,
     ):
         super().__init__()
         l_arr = to_uint8_rgb(left_rgb)
@@ -222,13 +227,13 @@ class SplitCompareRaster(Group):
             np.array([self._split_x(self.split), self.coords.height / 2.0, 0.0]),
             np.array([self._split_x(self.split), -self.coords.height / 2.0, 0.0]),
             color=divider_color,
-            stroke_width=2.8,
+            stroke_width=T.strokes.connector,
         )
         self.border = Rectangle(
             width=self.coords.width,
             height=self.coords.height,
             stroke_color=border_color,
-            stroke_width=1.5,
+            stroke_width=T.strokes.thin,
             fill_opacity=0,
         )
         self.add(self.image, self.border, self.divider)

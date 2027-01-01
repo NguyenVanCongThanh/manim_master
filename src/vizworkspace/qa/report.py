@@ -33,17 +33,24 @@ def inspect(p, profile, *, motion_stats=False):
     sheets = list_sheets(out)
     data["sheets"] = sheets
     has_subtitles = False
+    has_audio_track = "audio" in data
     if narration_spec is not None:
         has_subtitles = bool(narration_spec.cues)
         files = write_subtitles(narration_spec, out) if has_subtitles else {}
+        if narration_spec.has_audio:
+            mode = "muxed"
+        elif has_audio_track:
+            mode = "subtitles+scene-audio" if has_subtitles else "scene-audio"
+        else:
+            mode = "subtitles-only"
         data["narration"] = {
-            "mode": "muxed" if narration_spec.has_audio else "subtitles-only",
+            "mode": mode,
             "cues": len(narration_spec.cues),
             "warnings": list(narration_spec.warnings),
             **files,
         }
     else:
-        data["narration"] = {"mode": "none"}
+        data["narration"] = {"mode": "scene-audio" if has_audio_track else "none"}
     if motion_stats:
         data["motion_stats"] = stats
     layout = out / "layout.json"

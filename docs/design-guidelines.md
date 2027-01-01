@@ -4,9 +4,9 @@ Begin with what a viewer should predict. Draw the first pose, the most crowded i
 
 ## Geometry and type
 
-Use direct geometry and negative space. Default to flat type, aligned values, sharp square slots and a single intentional focus. Use rounded containers only for a literal subject or deliberate framing. Reserve 5% safe margins for essential content. Use shape and labels alongside color. The search scene uses warm paper and ink, attention uses cool and warm operands, and slicing uses contrasting planes.
+Use direct geometry and negative space. Default to flat type, aligned values, sharp square slots and a single intentional focus. Use rounded containers only for a literal subject or deliberate framing. Reserve 5% safe margins for essential content. Use shape and labels alongside color. The default `CLASSIC_3B1B` theme (`design.theme.T`) uses a pure `#000000` canvas, semantic hues (`blue`/`cyan` encoder & input, `purple` bottleneck & context, `amber` decoder & transfer, `green` skip & verified overlap, `yellow` spotlight, `red` error/warning), and the global `Strokes` (`S`) scale (`hairline=0.8`, `thin=1.2`, `normal=1.8`, `connector=2.6`, `emphasis=3.2`, `halo=8.0`). Switch to `MIDNIGHT_THEME` via `VIZ_THEME=midnight` when comparing legacy scenes.
 
-Start with 40–46 for a brief title, 30–34 for a section question, 28–36 for math labels, 24–28 for annotations and 20–24 for secondary information. Increase small essential numerals as needed. Verify Noto Sans and DejaVu Sans Mono with viz doctor. Use MathTex for formulas. Check at 360 pixels wide as well as the target resolution. Split dense expressions before shrinking text.
+Start with `TS` (`TypeScale`) defaults: 38 for a brief title, 28 for a section question, 36 for math labels, 22 for body copy, 20 for captions, 19 for labels and 16 for micro tags. `design.theme` registers installed `Latin Modern Roman` and `Latin Modern Mono` OpenType faces automatically via ManimPango so `Text` matches `MathTex` Computer Modern (with fallback to `STIXGeneral` / `Noto Serif` / `DejaVu Sans Mono`). Reserve `mono=True` strictly for literal code, array indices, or config identifiers — never general titles, badges, or prose notes. Verify fonts with `viz doctor`. Use `tex()` / `MathTex` for formulas. Check at 360 pixels wide as well as the target resolution. Split dense expressions before shrinking text.
 
 ## Timing and camera
 
@@ -14,7 +14,7 @@ A first transfer can take 0.6–1.2 seconds. Stagger related arrivals by roughly
 
 Keep inputs while moving copies. Use a transform when the same item changes form. Match terms by meaning rather than glyph identity. Route through reserved space. Fades suit cleanup after a handoff. Preserve reading order during the movement.
 
-Choose a fixed view for pairwise arithmetic. Pan or zoom for a named local question, then restore the overview. Use depth to expose a hidden dimension. Review [matrix choreography](../.agents/skills/manim-animation/references/matrices.md) and [spatial direction](../.agents/skills/manim-animation/references/spatial.md) only as needed.
+Choose a fixed view for pairwise arithmetic. Pan or zoom for a named local question, then restore the overview. Use depth to expose a hidden dimension. In `ThreeDScene`, drive camera moves with `choreography.camera.CameraRig`, register upcoming HUD overlays with `rig.prepare_fixed(...)` (so they never flash at `t=0`), and pair quiet procedural cues (`media.sfx.cue` / `ambient_bed`) with major transitions (`whoosh`, `tick`, `chime`, `pulse`, `resolve`). Review [matrix choreography](../.agents/skills/manim-animation/references/matrices.md) and [spatial direction](../.agents/skills/manim-animation/references/spatial.md) only as needed.
 
 ## Heatmaps and image operators
 

@@ -35,12 +35,12 @@ class TensorBlock(VGroup):
         *,
         color=T.cyan,
         opacity=0.92,
-        stroke_color="#091321",
-        stroke_width=1.4,
+        stroke_color=T.border_dark,
+        stroke_width=T.strokes.thin,
         title=None,
         subtitle=None,
-        title_size=18,
-        subtitle_size=16,
+        title_size=T.type_scale.label,
+        subtitle_size=T.type_scale.micro,
         depth_angle=0.58,
     ):
         super().__init__()
@@ -96,11 +96,11 @@ class TensorBlock(VGroup):
         self.top_label = None
         self.bottom_label = None
         if title:
-            self.top_label = label(title, title_size, T.white, mono=True, bold=True, limit=2.6)
+            self.top_label = label(title, title_size, T.white, bold=True, limit=2.6)
             self.top_label.next_to(self.cuboid, UP, buff=0.1)
             self.add(self.top_label)
         if subtitle:
-            self.bottom_label = label(subtitle, subtitle_size, T.muted, mono=True, limit=2.8)
+            self.bottom_label = label(subtitle, subtitle_size, T.muted, limit=2.8)
             self.bottom_label.next_to(self.cuboid, DOWN, buff=0.1)
             self.add(self.bottom_label)
 
@@ -126,6 +126,20 @@ class TensorBlock(VGroup):
             if lbl is not None:
                 lbl.set_opacity(1.0)
         return self
+
+    def animate_focus(self, active=True, *, active_opacity=0.92, dim_opacity=0.2):
+        """Return smooth fill/label opacity animations instead of instant mutation."""
+        from manim import AnimationGroup
+
+        target = active_opacity if active else dim_opacity
+        lbl_op = 1.0 if active else max(0.25, dim_opacity)
+        anims = [
+            face.animate.set_fill(opacity=target) for face in (self.front, self.top, self.side)
+        ]
+        for lbl in (self.top_label, self.bottom_label):
+            if lbl is not None:
+                anims.append(lbl.animate.set_opacity(lbl_op))
+        return AnimationGroup(*anims)
 
 
 def block_size_from_shape(channels, spatial_max, *, min_w=0.26, max_w=0.95, min_h=0.55, max_h=2.0):
@@ -264,3 +278,17 @@ class UNetDiagram(VGroup):
             else:
                 blk.fade_dim(dim_opacity)
         return self
+
+    def animate_focus(self, active_keys, *, active_opacity=0.92, dim_opacity=0.2):
+        """Smoothly spotlight `active_keys` while dimming all other blocks."""
+        from manim import AnimationGroup
+
+        active = set(active_keys)
+        return AnimationGroup(
+            *(
+                blk.animate_focus(
+                    key in active, active_opacity=active_opacity, dim_opacity=dim_opacity
+                )
+                for key, blk in self.blocks.items()
+            )
+        )

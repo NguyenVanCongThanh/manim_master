@@ -1,12 +1,14 @@
 import av
 from PIL import Image, ImageDraw
 
+from vizworkspace.design.theme import T
+
 MAX_SHEET_TILES = 16
 
 
 def _render_sheet(tiles, dest):
     rows = (len(tiles) + 1) // 2
-    sheet = Image.new("RGB", (960, max(1, rows) * 296), "#0B1020")
+    sheet = Image.new("RGB", (960, max(1, rows) * 296), T.bg)
     draw = ImageDraw.Draw(sheet)
     for idx, (img, timestamp) in enumerate(tiles):
         x, y = idx % 2 * 480, idx // 2 * 296

@@ -13,10 +13,10 @@ entrypoint = "scene.py"
 scene = "Main"
 
 [qa]
-keyframes = [1.5, 6.0, 11.5, 16.5, 22.0, 25.0]
-duration = [24.0, 32.0]
+keyframes = [2.2, 6.2, 10.5, 16.5, 21.5, 27.5, 30.8]
+duration = [28.0, 38.0]
 
 [motion]
-"Encoder path" = [4.0, 9.0]
-"Decoder path" = [12.5, 17.0]
-"Skip bridge" = [17.5, 22.0]
+"3D depth tilt" = [4.3, 7.2]
+"Encoder track" = [8.8, 14.2]
+"Skip bridge copy" = [25.5, 29.8]

@@ -7,23 +7,29 @@ text = "3D U-Net bends a CNN into a symmetric U."
 [[cues]]
 id = "c2"
 start = 4.8
-end = 10.2
-text = "Down the encoder, space shrinks while channels grow."
+end = 8.4
+text = "In 3D, each slab holds depth, height, and channels."
 
 [[cues]]
 id = "c3"
-start = 10.6
-end = 14.5
-text = "The bottleneck encodes global 3D organ context."
+start = 8.8
+end = 15.0
+text = "Down the encoder, space shrinks while channels grow."
 
 [[cues]]
 id = "c4"
-start = 14.9
-end = 19.2
-text = "The decoder expands features back to voxel size."
+start = 15.4
+end = 18.6
+text = "The bottleneck encodes global 3D organ context."
 
 [[cues]]
 id = "c5"
-start = 19.6
-end = 25.0
-text = "Skip connections carry fine detail across the U."
+start = 19.0
+end = 24.0
+text = "The decoder expands features back to voxel size."
+
+[[cues]]
+id = "c6"
+start = 24.6
+end = 31.2
+text = "Skip connections copy fine detail across the U."

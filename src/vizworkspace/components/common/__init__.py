@@ -27,7 +27,7 @@ def panel(w, h, color=T.cyan, fill=T.surface, radius=0.14):
         height=h,
         corner_radius=radius,
         stroke_color=color,
-        stroke_width=2,
+        stroke_width=T.strokes.normal,
         fill_color=fill,
         fill_opacity=1,
     )
@@ -38,13 +38,20 @@ class TitleBlock(VGroup):
         super().__init__(
             label(series, 18, T.cyan, bold=True).move_to([-6.25, 3.36, 0], aligned_edge=LEFT),
             label(title, 34, bold=True, limit=12.4).move_to([-6.25, 2.72, 0], aligned_edge=LEFT),
-            Line([-6.25, 2.21, 0], [6.25, 2.21, 0], color="#334461", stroke_width=2),
+            Line(
+                [-6.25, 2.21, 0],
+                [6.25, 2.21, 0],
+                color=T.border_subtle,
+                stroke_width=T.strokes.normal,
+            ),
         )
 
 
 class Caption(VGroup):
     def __init__(self, text):
-        super().__init__(panel(12.5, 0.85, "#283B58", fill="#111D34"), label(text, 24, limit=11.9))
+        super().__init__(
+            panel(12.5, 0.85, T.border_default, fill=T.surface), label(text, 24, limit=11.9)
+        )
         self.shift(UP * -3.02)
 
 
@@ -86,7 +93,11 @@ class Lesson(Scene):
 
             def outline(target):
                 return SurroundingRectangle(
-                    target, buff=0.07, color=T.amber, stroke_width=3, corner_radius=0.06
+                    target,
+                    buff=0.07,
+                    color=T.yellow,
+                    stroke_width=T.strokes.emphasis,
+                    corner_radius=0.06,
                 )
 
             box = outline(focus[0])

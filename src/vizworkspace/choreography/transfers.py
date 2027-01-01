@@ -7,7 +7,10 @@ from vizworkspace.design.theme import T
 
 def outline(grid, cells, color=T.amber):
     return SurroundingRectangle(
-        VGroup(*(grid.slot(*rc) for rc in cells)), buff=0.035, color=color, stroke_width=5
+        VGroup(*(grid.slot(*rc) for rc in cells)),
+        buff=0.035,
+        color=color,
+        stroke_width=T.strokes.emphasis,
     )
 
 
