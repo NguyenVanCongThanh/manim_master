@@ -73,7 +73,9 @@ DEMO_VALUES: tuple[TaggedValue, ...] = (
 )
 
 
-def trace_merge_sort(items: tuple[TaggedValue, ...] = DEMO_VALUES) -> tuple[list[Event], list[TaggedValue]]:
+def trace_merge_sort(
+    items: tuple[TaggedValue, ...] = DEMO_VALUES,
+) -> tuple[list[Event], list[TaggedValue]]:
     """Run top-down merge sort on `items` and return `(events, sorted_items)`."""
     a = list(items)
     events: list[Event] = []
@@ -103,7 +105,7 @@ def trace_merge_sort(items: tuple[TaggedValue, ...] = DEMO_VALUES) -> tuple[list
                 array=snap(),
                 comparisons=comparisons,
                 writes=writes,
-                note=f"Copy a[{lo}..{mid}] -> L and a[{mid+1}..{hi}] -> R",
+                note=f"Copy a[{lo}..{mid}] -> L and a[{mid + 1}..{hi}] -> R",
             )
         )
         i = 0

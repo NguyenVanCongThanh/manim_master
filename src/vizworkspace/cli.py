@@ -151,7 +151,7 @@ def main():
             sub.add_argument("--no-open", action="store_true")
         if cmd in ("preview", "inspect", "render", "assemble"):
             sub.add_argument(
-                "--profile", choices=PROFILES, default="final" if cmd == "render" else "preview"
+                "--profile", choices=PROFILES, default="mid" if cmd == "render" else "preview"
             )
         if cmd == "inspect":
             sub.add_argument("--motion-stats", action="store_true")

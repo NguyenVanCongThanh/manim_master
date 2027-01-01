@@ -193,7 +193,7 @@ class Main(Scene):
         caption.move_to(caption_bg.get_center())
 
         # ---- Recursion Tree (Middle Left) ----
-        tree_nodes, tree_edges, tree_group = self._build_tree()
+        tree_nodes, _tree_edges, tree_group = self._build_tree()
 
         # Intro animation + warm audible ambient bed across the timeline
         ambient_bed(self, 45.3, gain=-18.0)
@@ -242,8 +242,10 @@ class Main(Scene):
         # Pace factor: show first split & merge clearly, slightly faster on right half,
         # slow and deliberate on the hero final merge [0..5]
         def speed(ev: Event) -> float:
-            if ev.lo == 0 and ev.hi == 5 and ev.kind in (
-                "merge_start", "compare", "take", "tail", "merge_done"
+            if (
+                ev.lo == 0
+                and ev.hi == 5
+                and ev.kind in ("merge_start", "compare", "take", "tail", "merge_done")
             ):
                 return 1.0
             if not first_merge_done:
@@ -299,9 +301,7 @@ class Main(Scene):
                     code_hl.animate.move_to([CODE_CX, hl_y, 0]).set_opacity(1.0),
                 ]
                 if node is not None:
-                    anims.append(
-                        node[0].animate.set_stroke(T.green, width=2.0).set_fill("#12231A")
-                    )
+                    anims.append(node[0].animate.set_stroke(T.green, width=2.0).set_fill("#12231A"))
                     sorted_nodes.add((ev.lo, ev.hi))
                 self.play(*anims, run_time=0.48 * sp)
 
@@ -439,18 +439,14 @@ class Main(Scene):
                 if ev.side == "L":
                     if next_i < len(left_tiles):
                         ptr_anims.append(
-                            ptr_i.animate.move_to(
-                                [left_tiles[next_i].get_x(), MERGE_Y - 0.62, 0]
-                            )
+                            ptr_i.animate.move_to([left_tiles[next_i].get_x(), MERGE_Y - 0.62, 0])
                         )
                     else:
                         ptr_anims.append(ptr_i.animate.set_opacity(0.22))
                 else:
                     if next_j < len(right_tiles):
                         ptr_anims.append(
-                            ptr_j.animate.move_to(
-                                [right_tiles[next_j].get_x(), MERGE_Y - 0.62, 0]
-                            )
+                            ptr_j.animate.move_to([right_tiles[next_j].get_x(), MERGE_Y - 0.62, 0])
                         )
                     else:
                         ptr_anims.append(ptr_j.animate.set_opacity(0.22))
@@ -649,9 +645,7 @@ class Main(Scene):
         group = VGroup(edges, *nodes.values())
         return nodes, edges, group
 
-    def _build_merge_workspace(
-        self, left: tuple[TaggedValue, ...], right: tuple[TaggedValue, ...]
-    ):
+    def _build_merge_workspace(self, left: tuple[TaggedValue, ...], right: tuple[TaggedValue, ...]):
         l_cx = LEFT_CX - 1.56
         r_cx = LEFT_CX + 1.56
         l_tiles: list[VGroup] = []
