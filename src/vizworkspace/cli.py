@@ -53,9 +53,47 @@ def run(args):
         from .media.assemble import assemble_series
 
         return assemble_series(args.name, args.profile)
+    if cmd == "pdf-draft":
+        from .core.pdf_draft import draft_storyboard_from_pdf
+
+        _, dest = draft_storyboard_from_pdf(args.name, title=args.title, output_path=args.out)
+        return {"source": args.name, "output": str(dest)}
     p = load(args.name)
     if cmd == "check":
-        return {"project": p.path.name, "scene": p.scene, "valid": True}
+        from .qa.latex import check_project_latex
+
+        latex_issues = check_project_latex(p.path)
+        result = {
+            "project": p.path.name,
+            "scene": p.scene,
+            "valid": not latex_issues,
+            "latex_valid": not latex_issues,
+            "latex_issues": latex_issues,
+        }
+        if p.narration is not None:
+            from .core.narration import load_narration
+            from .core.timing import suggest_cue_durations
+
+            spec = load_narration(p.narration, p.path, p.duration[1])
+            result["narration_timing"] = suggest_cue_durations(spec)
+        return result
+    if cmd == "bundle":
+        from .core.bundle import export_bundle
+
+        dest = export_bundle(p, args.out, include_outputs=args.include_outputs)
+        return {"project": p.path.name, "bundle": str(dest)}
+    if cmd == "notes":
+        from .core.lesson_notes import generate_lesson_notes
+
+        _, dest = generate_lesson_notes(p, args.out)
+        return {"project": p.path.name, "notes": str(dest)}
+    if cmd == "diff":
+        from .qa.diff import diff_renders, format_diff_markdown
+
+        diff = diff_renders(p, args.from_profile, args.to_profile)
+        if args.markdown:
+            return {"markdown": format_diff_markdown(diff), "diff": diff}
+        return diff
     if cmd == "clean":
         cache = confined(p.output, p.output / "cache")
         if cache.exists() and cache == p.output / "cache":
@@ -81,6 +119,10 @@ def main():
         "render",
         "clean",
         "assemble",
+        "bundle",
+        "notes",
+        "diff",
+        "pdf-draft",
     ):
         sub = commands.add_parser(cmd)
         if cmd not in ("doctor", "list", "view"):
@@ -94,12 +136,26 @@ def main():
             )
         if cmd == "inspect":
             sub.add_argument("--motion-stats", action="store_true")
+        if cmd == "bundle":
+            sub.add_argument("--out", default=None)
+            sub.add_argument("--include-outputs", action="store_true")
+        if cmd == "notes":
+            sub.add_argument("--out", default=None)
+        if cmd == "diff":
+            sub.add_argument("--from", dest="from_profile", choices=PROFILES, default="preview")
+            sub.add_argument("--to", dest="to_profile", choices=PROFILES, default="final")
+            sub.add_argument("--markdown", action="store_true")
+        if cmd == "pdf-draft":
+            sub.add_argument("--title", default=None)
+            sub.add_argument("--out", default=None)
         sub.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
         result = run(args)
         print(json.dumps(result, ensure_ascii=False, indent=None if args.json else 2))
         if args.command == "doctor" and not all(result.values()):
+            return 1
+        if args.command == "check" and not result.get("valid", True):
             return 1
     except (
         ValueError,

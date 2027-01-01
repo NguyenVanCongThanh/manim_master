@@ -36,6 +36,14 @@ Import from vizworkspace. The new examples compose native Manim objects and pres
 | design.theme | `T` (`CLASSIC_3B1B`), `S` (`Strokes`), `TS` (`TypeScale`), `apply_theme(scene)`, `label(...)`, `tex(...)` | Pure-Python global palette, border hierarchy, stroke scale, and automatic `Latin Modern Roman`/`Mono` registration |
 | media.sfx | `cue(scene, "chime")` · `ambient_bed(scene, 30.0)` · `generate_cue("whoosh")` | Deterministic 48 kHz procedural sound-design cues (`tick`, `pop`, `whoosh`, `pulse`, `chime`, `resolve`, `ambient_pad`) |
 | media.assemble | `viz assemble series.toml --profile preview` | Concatenate verified segment MP4s, shift SRT/VTT subtitles, emit `chapters.txt` and hash manifest |
+| qa.latex | `sanitize_latex(expr)` · `validate_latex(expr)` · `check_project_latex(root)` | Pure-Python LaTeX normalizer and static safety/delimiter validator invoked by `viz check` |
+| core.timing | `resolve_beats([Beat(...)], fps=60)` · `suggest_cue_durations(spec, audio_durations)` | Frame-quantized deterministic timeline, audio-duration expansion, lock checks, and timing hash |
+| design.timing | `MICRO` · `FAST` · `HIGHLIGHT` · `REVEAL` · `STEP` · `SLOW` · `HOLD` · `HOLD_LONG` | Shared animation duration tokens across scenes and choreography presets |
+| choreography.effects | `fade_slide_in` · `pop_in` · `elastic_scale` · `typewriter_reveal` · `focus_pulse` | Cairo-safe, mathematically clean motion presets (no string-template injection) |
+| core.bundle | `viz bundle projects/<id> [--include-outputs]` | Export portable `.viz.zip` archive with `bundle.json` SHA-256 file manifest |
+| core.lesson_notes | `viz notes projects/<id>` | Deterministic Markdown lesson-note export from `project.toml`, `storyboard.md`, `narration.toml`, and `research.md` |
+| qa.diff | `viz diff projects/<id> --from preview --to final [--markdown]` | Compare manifests, durations, formats, motion intervals, and narration cues across render profiles |
+| core.pdf_draft | `viz pdf-draft slides.pdf [--title TITLE]` | Extract headings, bullets, and equation hints via `pdftotext` into a draft `storyboard.md` |
 
 Study [arithmetic](../projects/attention-dot-product/scene.py), [slicing](../projects/tensor-slice/scene.py), [search](../projects/search-window/scene.py) and [tracking](../projects/render-journey/scene.py).
 

@@ -7,13 +7,23 @@ from manim import (
     LEFT,
     RIGHT,
     UP,
+    AddTextLetterByLetter,
+    FadeIn,
+    Indicate,
+    LaggedStart,
     Line,
     Rectangle,
+    ScaleInPlace,
     ShowPassingFlash,
+    Text,
     VGroup,
+    rush_from,
+    smooth,
+    there_and_back,
 )
 
 from vizworkspace.design.theme import T, Theme, label, tex
+from vizworkspace.design.timing import FAST, HIGHLIGHT, REVEAL, SLOW
 
 
 def glow_stroke(vmob, *, color=None, core_width=None, halo_opacity=0.22, theme: Theme = T):
@@ -166,3 +176,68 @@ def subtle_floor_grid(
             )
         )
     return lines
+
+
+def fade_slide_in(
+    vmob,
+    *,
+    direction=UP,
+    distance: float = 0.6,
+    run_time: float = REVEAL,
+    rate_func=smooth,
+):
+    """Fade a mobject in while sliding it smoothly along `direction * distance`."""
+    return FadeIn(vmob, shift=direction * distance, run_time=run_time, rate_func=rate_func)
+
+
+def pop_in(
+    vmob,
+    *,
+    scale: float = 0.84,
+    run_time: float = FAST,
+    rate_func=rush_from,
+):
+    """Reveal a mobject with a restrained scale-in pop (no extreme scaling hacks)."""
+    return FadeIn(vmob, scale=scale, run_time=run_time, rate_func=rate_func)
+
+
+def elastic_scale(
+    vmob,
+    *,
+    scale_factor: float = 1.12,
+    run_time: float = FAST,
+    rate_func=there_and_back,
+):
+    """Pulse a mobject's scale cleanly around its center and return to exact size."""
+    return ScaleInPlace(vmob, scale_factor=scale_factor, run_time=run_time, rate_func=rate_func)
+
+
+def typewriter_reveal(
+    vmob,
+    *,
+    run_time: float = SLOW,
+    lag_ratio: float = 0.06,
+):
+    """Reveal text character-by-character or stagger sub-mobjects gracefully."""
+    if isinstance(vmob, Text):
+        return AddTextLetterByLetter(vmob, run_time=run_time)
+    if len(vmob) > 0:
+        return LaggedStart(
+            *(FadeIn(sub) for sub in vmob),
+            lag_ratio=lag_ratio,
+            run_time=run_time,
+        )
+    return FadeIn(vmob, run_time=run_time)
+
+
+def focus_pulse(
+    vmob,
+    *,
+    color: str | None = None,
+    scale_factor: float = 1.08,
+    run_time: float = HIGHLIGHT,
+    theme: Theme = T,
+):
+    """Highlight an existing mobject with a theme-aware brief indication pulse."""
+    c = theme.yellow_light if color is None else color
+    return Indicate(vmob, color=c, scale_factor=scale_factor, run_time=run_time)
