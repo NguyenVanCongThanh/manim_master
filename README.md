@@ -24,11 +24,8 @@ uv run viz doctor
 uv run viz list
 p=projects/attention-dot-product
 uv run viz check "$p"
-uv run viz preview "$p"
-uv run viz inspect "$p"
-# Review the preview and fix any issues before the next two commands.
 uv run viz render "$p"
-uv run viz inspect "$p" --profile final
+uv run viz inspect "$p"
 ```
 
 To start from scratch use `uv run viz new merge-sort`. Or ask your IDE agent to show how a stable merge handles equal values, following the same two items from input to output. Use [AGENTS.md](AGENTS.md) for instruction-only clients.

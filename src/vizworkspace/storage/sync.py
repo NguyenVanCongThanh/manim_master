@@ -494,47 +494,44 @@ def summarize_remote_catalog(storage: S3Storage) -> dict[str, Any]:
         if last_modified and (not entry["last_modified"] or last_modified > entry["last_modified"]):
             entry["last_modified"] = last_modified
 
-    for item in storage.list_keys("renders/"):
+    for item in storage.list_keys(""):
         rel = _strip_configured_prefix(storage, item["key"])
-        parts = rel.split("/", 3)
-        if len(parts) == 4 and parts[0] == "renders" and parts[3]:
-            _accumulate(
-                projects_map,
-                "project",
-                parts[1],
-                parts[2],
-                parts[3],
-                int(item.get("size", 0)),
-                item.get("last_modified"),
-            )
-
-    for item in storage.list_keys("series/"):
-        rel = _strip_configured_prefix(storage, item["key"])
-        parts = rel.split("/", 3)
-        if len(parts) == 4 and parts[0] == "series" and parts[3]:
-            _accumulate(
-                series_map,
-                "series",
-                parts[1],
-                parts[2],
-                parts[3],
-                int(item.get("size", 0)),
-                item.get("last_modified"),
-            )
-
-    for item in storage.list_keys("bundles/"):
-        rel = _strip_configured_prefix(storage, item["key"])
-        parts = rel.split("/", 2)
-        if len(parts) == 3 and parts[0] == "bundles" and parts[2]:
-            bundles.append(
-                {
-                    "project": parts[1],
-                    "filename": parts[2],
-                    "key": item["key"],
-                    "size": int(item.get("size", 0)),
-                    "last_modified": item.get("last_modified"),
-                }
-            )
+        if rel.startswith("renders/"):
+            parts = rel.split("/", 3)
+            if len(parts) == 4 and parts[3]:
+                _accumulate(
+                    projects_map,
+                    "project",
+                    parts[1],
+                    parts[2],
+                    parts[3],
+                    int(item.get("size", 0)),
+                    item.get("last_modified"),
+                )
+        elif rel.startswith("series/"):
+            parts = rel.split("/", 3)
+            if len(parts) == 4 and parts[3]:
+                _accumulate(
+                    series_map,
+                    "series",
+                    parts[1],
+                    parts[2],
+                    parts[3],
+                    int(item.get("size", 0)),
+                    item.get("last_modified"),
+                )
+        elif rel.startswith("bundles/"):
+            parts = rel.split("/", 2)
+            if len(parts) == 3 and parts[2]:
+                bundles.append(
+                    {
+                        "project": parts[1],
+                        "filename": parts[2],
+                        "key": item["key"],
+                        "size": int(item.get("size", 0)),
+                        "last_modified": item.get("last_modified"),
+                    }
+                )
 
     return {
         "projects": [projects_map[k] for k in sorted(projects_map)],

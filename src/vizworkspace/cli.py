@@ -221,7 +221,9 @@ def main():
             sub.add_argument(
                 "--profile",
                 choices=PROFILES,
-                default="mid" if cmd in ("render", "push", "pull", "share") else "preview",
+                default="mid"
+                if cmd in ("render", "inspect", "push", "pull", "share")
+                else "preview",
             )
         if cmd in ("push", "pull"):
             sub.add_argument("--force", action="store_true")

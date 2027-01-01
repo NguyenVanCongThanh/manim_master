@@ -6,8 +6,6 @@ Run from the repository root.
 
 ```sh
 uv run viz check projects/rgb-channel-convolution
-uv run viz preview projects/rgb-channel-convolution
-uv run viz inspect projects/rgb-channel-convolution
 uv run viz render projects/rgb-channel-convolution
-uv run viz inspect projects/rgb-channel-convolution --profile final --motion-stats
+uv run viz inspect projects/rgb-channel-convolution --motion-stats
 ```

@@ -86,7 +86,7 @@ Launch the loopback-only reviewer and Backblaze B2 console:
 uv run viz view
 ```
 
-The UI merges local renders (`outputs/projects/`, `outputs/series/`) with remote Backblaze B2 objects so each profile shows **Synced**, **Local only**, or **Cloud only**. It includes playback speed presets, A–B loop controls, contact sheet previews, metadata inspection, one-click push/pull jobs, presigned share link generation with clipboard copy, and live transfer job tracking.
+The UI merges local renders (`outputs/projects/`, `outputs/series/`) with remote Backblaze B2 objects so each profile shows **Synced**, **Local only**, or **Cloud only**. Remote status and catalog are populated in a single `list_objects_v2` call and cached in memory for 120 seconds (refreshed on demand via **Refresh** / `?refresh=1` or automatically invalidated after push/pull jobs) to minimize Backblaze B2 Class C transactions. It includes playback speed presets, A–B loop controls, contact sheet previews, metadata inspection, one-click push/pull jobs, presigned share link generation with clipboard copy, and live transfer job tracking.
 
 All API routes are served on `127.0.0.1` only. `POST` requests require the `X-Viz-Request: 1` header and a local `Origin` (when sent) to prevent cross-site requests.
 

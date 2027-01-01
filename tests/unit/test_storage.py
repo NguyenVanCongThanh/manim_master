@@ -108,6 +108,10 @@ class _FakeS3Client:
     ) -> str:
         return f"https://example.invalid/{Params['Bucket']}/{Params['Key']}?exp={ExpiresIn}"
 
+    def delete_object(self, Bucket: str, Key: str) -> dict:
+        self.objects.pop(Key, None)
+        return {"Deleted": True}
+
 
 def _make_storage(prefix: str = "") -> tuple[S3Storage, _FakeS3Client]:
     cfg = StorageConfig(
@@ -215,6 +219,13 @@ def test_storage_check_upload_download_list_and_presign(tmp_path):
         storage.presign_get(key, expires_in=0)
     with pytest.raises(ValueError, match="expires_in"):
         storage.presign_get(key, expires_in=999999)
+
+    with pytest.raises(ValueError, match="empty prefix"):
+        storage.delete_prefix("")
+    deleted = storage.delete_prefix("renders/demo/mid/")
+    assert deleted["deleted"] == 1
+    assert deleted["keys"] == [key]
+    assert storage.list_keys("renders/demo/mid/") == []
 
 
 def test_push_pull_share_project(demo):

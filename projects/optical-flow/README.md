@@ -6,8 +6,6 @@ Run from the repository root.
 
 ```sh
 uv run viz check projects/optical-flow
-uv run viz preview projects/optical-flow
-uv run viz inspect projects/optical-flow
 uv run viz render projects/optical-flow
-uv run viz inspect projects/optical-flow --profile final --motion-stats
+uv run viz inspect projects/optical-flow --motion-stats
 ```

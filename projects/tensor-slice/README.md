@@ -7,8 +7,6 @@ From the repository root, inspect each artifact before delivery.
 ```sh
 p=projects/tensor-slice
 uv run viz check "$p"
-uv run viz preview "$p"
-uv run viz inspect "$p"
 uv run viz render "$p"
-uv run viz inspect "$p" --profile final
+uv run viz inspect "$p"
 ```

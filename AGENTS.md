@@ -22,15 +22,13 @@ Read the selected skill and only its relevant references. Start with [setup](doc
 7. Include basic procedural SFX by default via `vizworkspace.media.sfx` (`ambient_bed` + event `cue`s; omit only when explicitly asked). Use audible gains (`ambient_bed=-18 dB`, cues `-3..-10 dB`, not `-25 dB`). **Important Manim cache rule**: Manim skips `add_sound()` on cached partial movies (`skip_animations=True`), so delete `outputs/projects/<id>/cache` before rendering after adding or modifying audio cues, and verify with `ffmpeg -af volumedetect` that cues are actually mixed into the final stream.
 8. From the root run the commands below, substituting the project path.
 9. Read the PNG contact sheets and review the actual movie in the shared viewer (`uv run viz view`) at normal speed and in slow loops. Use the [motion checklist](docs/quality-assurance.md) and mark any unobserved playback unverified. Verify content against references. Fix issues, re-render and inspect again. Keep review evidence tied to the video hash.
-10. Choose render profiles consistently: **default** (`uv run viz render projects/<id>`) uses `mid` (`1280×720 @ 60 fps`); use `--profile review` (`1280×720 @ 30 fps`) when asked for fast verification; use `--profile final` (`1920×1080 @ 60 fps`) when asked for high-quality/demo output. Recheck the exact rendered profile with `viz inspect --profile <name>`.
-11. Deliver the rendered MP4, preview, source, storyboard, review and reproduction command. Preserve output paths in the response.
+10. Render **one** default profile (`mid`, `1280×720 @ 60 fps`): `uv run viz render projects/<id>` and `uv run viz inspect projects/<id> --json` (both default to `mid`). Do **not** automatically render multiple profiles (`preview` + `final`); only pass `--profile review` (`1280×720 @ 30 fps`) or `--profile final` (`1920×1080 @ 60 fps`) when explicitly requested.
+11. Deliver the rendered MP4, source, storyboard, review and reproduction command. Preserve output paths in the response.
 
 ```sh
 uv run viz check projects/merge-sort
-uv run viz preview projects/merge-sort
-uv run viz inspect projects/merge-sort --json
 uv run viz render projects/merge-sort
-uv run viz inspect projects/merge-sort --profile final
+uv run viz inspect projects/merge-sort --json
 ```
 
 ## Repository changes

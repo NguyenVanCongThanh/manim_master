@@ -33,6 +33,7 @@ class _FakeClientError(Exception):
 class _FakeS3Client:
     def __init__(self) -> None:
         self.objects: dict[str, dict] = {}
+        self.list_calls = 0
 
     def head_bucket(self, Bucket: str) -> dict:
         return {"Bucket": Bucket}
@@ -74,6 +75,7 @@ class _FakeS3Client:
         MaxKeys: int = 1000,
         ContinuationToken: str | None = None,
     ) -> dict:
+        self.list_calls += 1
         matching = sorted(k for k in self.objects if k.startswith(Prefix))
         start = int(ContinuationToken) if ContinuationToken else 0
         page = matching[start : start + MaxKeys]
@@ -241,6 +243,7 @@ def test_discover_order_and_series_share(tmp_path):
         "last_modified": now,
     }
     catalog = summarize_remote_catalog(storage)
+    assert fake.list_calls == 1
     assert catalog["projects"][0]["project"] == "demo-proj"
     assert catalog["projects"][0]["total_bytes"] == 4
     assert catalog["series"][0]["series"] == "demo-series"
@@ -287,6 +290,16 @@ def test_viewer_storage_http_api_and_security(tmp_path):
         assert status["ok"] is True
         assert "secret-id-never-expose" not in json.dumps(status)
         assert "secret-key-never-expose" not in json.dumps(status)
+        assert _fake.list_calls == 1
+
+        # Cached status + remote reuse the single list call (0 extra Class C calls)
+        _json_get(f"{base}/api/storage/remote")
+        _json_get(f"{base}/api/storage/status")
+        assert _fake.list_calls == 1
+
+        # Explicit ?refresh=1 forces exactly one fresh list call
+        _json_get(f"{base}/api/storage/status?refresh=1")
+        assert _fake.list_calls == 2
 
         _, series_list = _json_get(f"{base}/api/series")
         assert series_list[0]["series"] == "demo-series"

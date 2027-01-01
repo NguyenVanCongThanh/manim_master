@@ -73,9 +73,8 @@ class S3Storage:
         return "/".join(cleaned)
 
     def check(self) -> dict[str, Any]:
-        """Verify read-only bucket connectivity and listing permission."""
+        """Verify read-only bucket connectivity with a single Class C list call."""
         list_prefix = f"{self.config.prefix}/" if self.config.prefix else ""
-        self._client.head_bucket(Bucket=self.config.bucket)
         self._client.list_objects_v2(
             Bucket=self.config.bucket,
             Prefix=list_prefix,
@@ -232,3 +231,16 @@ class S3Storage:
             Params={"Bucket": self.config.bucket, "Key": key},
             ExpiresIn=expires_in,
         )
+
+    def delete_prefix(self, prefix: str) -> dict[str, Any]:
+        """Delete all objects under a non-empty relative prefix."""
+        cleaned = prefix.strip("/")
+        if not cleaned:
+            raise ValueError("Refusing to delete with an empty prefix")
+        target_prefix = f"{cleaned}/" if prefix.endswith("/") else cleaned
+        items = self.list_keys(target_prefix)
+        deleted: list[str] = []
+        for item in items:
+            self._client.delete_object(Bucket=self.config.bucket, Key=item["key"])
+            deleted.append(item["key"])
+        return {"prefix": target_prefix, "deleted": len(deleted), "keys": deleted}

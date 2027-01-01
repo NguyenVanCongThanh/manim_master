@@ -5,7 +5,7 @@
 - **Resolution / FPS / Duration**: `1920×1080`, `60 fps`, `h264`, `45.38s`
 - **Audio**: `aac`, `48000 Hz`, stereo (`2 ch`), `45.33s` (`mode: scene-audio` — procedural SFX + ambient bed, `mean: -29.0 dB`, `max: -9.1 dB` in MP4; `mean: -26.0 dB`, `max: -6.1 dB` in WAV)
 - **SHA-256**: `5849845c4246454afacfd5a36f990c52ea2383cac754dbd8591d5587be08844e`
-- **Preview File**: `outputs/projects/merge-sort/preview/video.mp4` (`854×480`, `15 fps`, `46.93s`)
+- **Mid File**: `outputs/projects/merge-sort/mid/video.mp4` (`1280×720`, `60 fps`, `45.38s`, SHA-256 `39bbb54ca9049bba6273f1a736b907e9599d8894a3f543406390d315dc017c27`)
 
 ## Revisions Made During Preview QA
 1. Fixed Manim `IndexError` caused by whitespace-only `label(" ", ...)` placeholders by switching to zero-size invisible `Dot` anchors and placing `code_hl` cleanly behind `code_mobs`.

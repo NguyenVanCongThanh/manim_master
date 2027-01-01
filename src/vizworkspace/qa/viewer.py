@@ -5,13 +5,15 @@ from __future__ import annotations
 import json
 import mimetypes
 import re
+import threading
+import time
 import webbrowser
 from collections.abc import Callable
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from vizworkspace.core.paths import ROOT, confined
 from vizworkspace.core.project import load, validate_id
@@ -221,13 +223,90 @@ def _as_bool(value: Any, default: bool = False) -> bool:
     raise ValueError("Expected a boolean flag")
 
 
+class _StorageCache:
+    """Thread-safe TTL cache combining storage health and remote catalog into one list call."""
+
+    def __init__(self, ttl_seconds: float = 120.0) -> None:
+        self._ttl_seconds = ttl_seconds
+        self._lock = threading.Lock()
+        self._fetched_at: float | None = None
+        self._status: dict[str, Any] | None = None
+        self._remote: dict[str, Any] | None = None
+
+    def invalidate(self) -> None:
+        with self._lock:
+            self._fetched_at = None
+            self._status = None
+            self._remote = None
+
+    def get_snapshot(
+        self,
+        storage_factory: Callable[[], Any],
+        *,
+        force: bool = False,
+    ) -> tuple[dict[str, Any], dict[str, Any] | None, int | None]:
+        from vizworkspace.storage import summarize_remote_catalog
+
+        with self._lock:
+            now = time.monotonic()
+            if (
+                not force
+                and self._fetched_at is not None
+                and self._status is not None
+                and self._remote is not None
+                and (now - self._fetched_at) < self._ttl_seconds
+            ):
+                return self._status, self._remote, None
+
+            try:
+                storage = storage_factory()
+            except (ImportError, ValueError) as exc:
+                self._fetched_at = None
+                self._status = None
+                self._remote = None
+                return (
+                    {"configured": False, "ok": False, "error": str(exc)},
+                    None,
+                    HTTPStatus.SERVICE_UNAVAILABLE,
+                )
+
+            try:
+                remote = summarize_remote_catalog(storage)
+            except Exception as exc:  # noqa: BLE001
+                self._fetched_at = None
+                self._status = None
+                self._remote = None
+                return (
+                    {
+                        "configured": True,
+                        "ok": False,
+                        **storage.config.public_summary(),
+                        "error": str(exc),
+                    },
+                    None,
+                    HTTPStatus.BAD_GATEWAY,
+                )
+
+            status = {
+                "configured": True,
+                "ok": True,
+                **storage.config.public_summary(),
+            }
+            self._fetched_at = now
+            self._status = status
+            self._remote = remote
+            return status, remote, None
+
+
 def make_handler(
     root: Path,
     storage_factory: Callable[[], Any] | None = None,
     job_manager: JobManager | None = None,
+    storage_cache: _StorageCache | None = None,
 ):
     get_storage = storage_factory or _default_storage_factory
     jobs = job_manager or JobManager()
+    cache = storage_cache or _StorageCache()
 
     class ViewerHandler(BaseHTTPRequestHandler):
         def _send_headers(self, status: int, content_type: str, length: int, extra=()):
@@ -331,7 +410,10 @@ def make_handler(
                     self.wfile.write(chunk)
 
         def do_GET(self):
-            path = unquote(urlsplit(self.path).path)
+            parsed = urlsplit(self.path)
+            path = unquote(parsed.path)
+            query = parse_qs(parsed.query)
+            force_refresh = query.get("refresh", ["0"])[0] == "1"
             if path in ("/", "/index.html"):
                 self._send_bytes(VIEWER_HTML.encode("utf-8"), "text/html; charset=utf-8")
                 return
@@ -362,39 +444,22 @@ def make_handler(
                 self._send_json(job)
                 return
             if path == "/api/storage/status":
-                try:
-                    storage = get_storage()
-                except (ImportError, ValueError) as exc:
-                    self._send_json({"configured": False, "ok": False, "error": str(exc)})
-                    return
-                try:
-                    result = storage.check()
-                except Exception as exc:  # noqa: BLE001
-                    self._send_json(
-                        {
-                            "configured": True,
-                            "ok": False,
-                            **storage.config.public_summary(),
-                            "error": str(exc),
-                        }
-                    )
-                    return
-                self._send_json({"configured": True, **result})
+                status_data, _remote, _err_code = cache.get_snapshot(
+                    get_storage, force=force_refresh
+                )
+                self._send_json(status_data)
                 return
             if path == "/api/storage/remote":
-                from vizworkspace.storage import summarize_remote_catalog
-
-                try:
-                    storage = get_storage()
-                except (ImportError, ValueError) as exc:
-                    self._send_json({"error": str(exc)}, HTTPStatus.SERVICE_UNAVAILABLE)
+                status_data, remote_data, err_code = cache.get_snapshot(
+                    get_storage, force=force_refresh
+                )
+                if remote_data is None:
+                    self._send_json(
+                        {"error": status_data.get("error", "Storage unavailable")},
+                        err_code or HTTPStatus.BAD_GATEWAY,
+                    )
                     return
-                try:
-                    catalog = summarize_remote_catalog(storage)
-                except Exception as exc:  # noqa: BLE001
-                    self._send_json({"error": str(exc)}, HTTPStatus.BAD_GATEWAY)
-                    return
-                self._send_json(catalog)
+                self._send_json(remote_data)
                 return
 
             target = _resolve_media(root, path.lstrip("/"))
@@ -482,34 +547,39 @@ def make_handler(
                 )
 
                 def _push_task():
-                    if kind == "series":
-                        return push_series_by_id(
+                    try:
+                        if kind == "series":
+                            return push_series_by_id(
+                                storage,
+                                item_id,
+                                profile,
+                                force=force,
+                                outputs_root=root,
+                            )
+                        if include_bundle and root.resolve() == ROOT.resolve():
+                            proj = _load_real_project(item_id)
+                            return push_project(
+                                storage,
+                                proj,
+                                profile,
+                                force=force,
+                                include_frames=include_frames,
+                                include_bundle=True,
+                            )
+                        if include_bundle:
+                            raise ValueError(
+                                "Bundle export is only supported for workspace projects"
+                            )
+                        return push_project_outputs(
                             storage,
                             item_id,
-                            profile,
-                            force=force,
-                            outputs_root=root,
-                        )
-                    if include_bundle and root.resolve() == ROOT.resolve():
-                        proj = _load_real_project(item_id)
-                        return push_project(
-                            storage,
-                            proj,
+                            root / "outputs" / "projects" / item_id,
                             profile,
                             force=force,
                             include_frames=include_frames,
-                            include_bundle=True,
                         )
-                    if include_bundle:
-                        raise ValueError("Bundle export is only supported for workspace projects")
-                    return push_project_outputs(
-                        storage,
-                        item_id,
-                        root / "outputs" / "projects" / item_id,
-                        profile,
-                        force=force,
-                        include_frames=include_frames,
-                    )
+                    finally:
+                        cache.invalidate()
 
                 try:
                     job = jobs.submit("push", target_key, _push_task)
@@ -522,22 +592,25 @@ def make_handler(
             from vizworkspace.storage import pull_project_outputs, pull_series_by_id
 
             def _pull_task():
-                if kind == "series":
-                    return pull_series_by_id(
+                try:
+                    if kind == "series":
+                        return pull_series_by_id(
+                            storage,
+                            item_id,
+                            profile,
+                            force=force,
+                            outputs_root=root,
+                        )
+                    return pull_project_outputs(
                         storage,
                         item_id,
+                        root / "outputs" / "projects" / item_id,
                         profile,
                         force=force,
-                        outputs_root=root,
+                        include_frames=include_frames,
                     )
-                return pull_project_outputs(
-                    storage,
-                    item_id,
-                    root / "outputs" / "projects" / item_id,
-                    profile,
-                    force=force,
-                    include_frames=include_frames,
-                )
+                finally:
+                    cache.invalidate()
 
             try:
                 job = jobs.submit("pull", target_key, _pull_task)

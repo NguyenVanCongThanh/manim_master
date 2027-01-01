@@ -534,12 +534,13 @@
     }
   }
 
-  async function refreshCatalog() {
+  async function refreshCatalog(force = false) {
     try {
+      const statusUrl = force ? "/api/storage/status?refresh=1" : "/api/storage/status";
       const [videos, series, status] = await Promise.all([
         apiGet("/api/videos"),
         apiGet("/api/series"),
-        apiGet("/api/storage/status"),
+        apiGet(statusUrl),
       ]);
       state.localVideos = Array.isArray(videos) ? videos : [];
       state.localSeries = Array.isArray(series) ? series : [];
@@ -630,7 +631,7 @@
 
   function wireEvents() {
     refs.refreshBtn.addEventListener("click", () => {
-      refreshCatalog();
+      refreshCatalog(true);
       pollJobs();
     });
 
