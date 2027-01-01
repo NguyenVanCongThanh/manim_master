@@ -104,6 +104,22 @@ def diff_renders(project, profile_a: str = "preview", profile_b: str = "final") 
     )
 
 
+def diff_with_previous(project, profile: str = "preview") -> dict:
+    """Compare the saved `.prev` metadata snapshot against the current render of `profile`."""
+    current_dir = project.output / profile
+    prev_dir = current_dir / ".prev"
+    if not prev_dir.is_dir():
+        raise ValueError(
+            f"No previous snapshot found in {prev_dir}. Render '{profile}' again after an edit first."
+        )
+    return diff_profile_dirs(
+        prev_dir,
+        current_dir,
+        label_a=f"{profile} (prev)",
+        label_b=f"{profile} (current)",
+    )
+
+
 def format_diff_markdown(diff: dict) -> str:
     """Render a `diff_renders` dict as a concise Markdown summary suitable for `review.md`."""
     lines = [

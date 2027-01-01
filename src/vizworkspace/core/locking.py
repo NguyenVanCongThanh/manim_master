@@ -1,16 +1,16 @@
-"""One writer per project profile, with exclusive project maintenance."""
+"""One writer per artifact profile, with exclusive maintenance locking."""
 
 from contextlib import contextmanager
 from functools import wraps
 
 
 @contextmanager
-def writing(p, profile=None):
+def lock_output(output_dir, name, profile=None):
     try:
         import fcntl
     except ImportError as exc:
         raise RuntimeError("Artifact writes require POSIX file locks (Linux or WSL2)") from exc
-    logs = p.output / "logs"
+    logs = output_dir / "logs"
     logs.mkdir(parents=True, exist_ok=True)
 
     def acquire(handle, mode):
@@ -18,7 +18,7 @@ def writing(p, profile=None):
             fcntl.flock(handle, mode | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             raise ValueError(
-                f"Another writer is already active for {p.path.name}/{profile or 'clean'}"
+                f"Another writer is already active for {name}/{profile or 'clean'}"
             ) from exc
 
     with (logs / "project.lock").open("a") as maintenance:
@@ -29,6 +29,12 @@ def writing(p, profile=None):
                 yield
         else:
             yield
+
+
+@contextmanager
+def writing(p, profile=None):
+    with lock_output(p.output, p.path.name, profile):
+        yield
 
 
 def writer(fn):

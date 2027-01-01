@@ -19,11 +19,12 @@ from vizworkspace.choreography import (
 from vizworkspace.cli import run
 from vizworkspace.core.bundle import export_bundle
 from vizworkspace.core.lesson_notes import generate_lesson_notes
+from vizworkspace.core.manifest import source_hash
 from vizworkspace.core.narration import Cue, NarrationSpec
 from vizworkspace.core.pdf_draft import format_storyboard_draft, parse_slide_pages
 from vizworkspace.core.timing import Beat, resolve_beats, suggest_cue_durations
 from vizworkspace.design import timing as design_timing
-from vizworkspace.qa.diff import diff_profile_dirs, format_diff_markdown
+from vizworkspace.qa.diff import diff_profile_dirs, diff_with_previous, format_diff_markdown
 from vizworkspace.qa.latex import check_project_latex, sanitize_latex, validate_latex
 
 
@@ -216,3 +217,44 @@ def test_pdf_slide_parser_and_cli_check(demo):
     res = run(Namespace(command="check", name=demo.path))
     assert res["valid"] is True
     assert res["latex_valid"] is True
+
+
+def test_source_hash_scopes_shared_assets(demo, tmp_path, monkeypatch):
+    from vizworkspace.core import manifest as man_mod
+
+    fake_assets = tmp_path / "assets"
+    fake_assets.mkdir()
+    asset_file = fake_assets / "sample.npz"
+    asset_file.write_bytes(b"v1")
+
+    orig_root = man_mod.ROOT
+    monkeypatch.setattr(man_mod, "ROOT", tmp_path)
+    # Without asset markers, changing shared assets must not affect source_hash
+    h1 = source_hash(demo)
+    asset_file.write_bytes(b"v2")
+    h2 = source_hash(demo)
+    assert h1 == h2
+
+    # Once the project references load_ct_sample, changing shared assets changes source_hash
+    demo.entry.write_text(demo.entry.read_text() + "\n# uses load_ct_sample\n")
+    h3 = source_hash(demo)
+    asset_file.write_bytes(b"v3")
+    h4 = source_hash(demo)
+    assert h3 != h4
+    assert orig_root.exists()
+
+
+def test_diff_with_previous(demo):
+    with pytest.raises(ValueError, match="No previous snapshot"):
+        diff_with_previous(demo, "preview")
+    cur = demo.output / "preview"
+    prev = cur / ".prev"
+    prev.mkdir(parents=True)
+    (prev / "manifest.json").write_text(json.dumps({"source": "s1", "sha256": "h1"}))
+    (cur / "manifest.json").write_text(json.dumps({"source": "s2", "sha256": "h2"}))
+    (prev / "technical.json").write_text(json.dumps({"duration": 3.0, "motion": {}}))
+    (cur / "technical.json").write_text(json.dumps({"duration": 4.2, "motion": {}}))
+    diff = diff_with_previous(demo, "preview")
+    assert diff["from"] == "preview (prev)"
+    assert diff["to"] == "preview (current)"
+    assert diff["duration_delta"] == pytest.approx(1.2)

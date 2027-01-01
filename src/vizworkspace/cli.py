@@ -52,7 +52,7 @@ def run(args):
     if cmd == "assemble":
         from .media.assemble import assemble_series
 
-        return assemble_series(args.name, args.profile)
+        return assemble_series(args.name, args.profile, allow_stale=args.allow_stale)
     if cmd == "pdf-draft":
         from .core.pdf_draft import draft_storyboard_from_pdf
 
@@ -73,9 +73,13 @@ def run(args):
         if p.narration is not None:
             from .core.narration import load_narration
             from .core.timing import suggest_cue_durations
+            from .media.audio import audio_duration
 
             spec = load_narration(p.narration, p.path, p.duration[1])
-            result["narration_timing"] = suggest_cue_durations(spec)
+            measured = {
+                cue.id: audio_duration(cue.audio) for cue in spec.cues if cue.audio is not None
+            }
+            result["narration_timing"] = suggest_cue_durations(spec, audio_durations=measured)
         return result
     if cmd == "bundle":
         from .core.bundle import export_bundle
@@ -88,9 +92,24 @@ def run(args):
         _, dest = generate_lesson_notes(p, args.out)
         return {"project": p.path.name, "notes": str(dest)}
     if cmd == "diff":
-        from .qa.diff import diff_renders, format_diff_markdown
+        from pathlib import Path
 
-        diff = diff_renders(p, args.from_profile, args.to_profile)
+        from .qa.diff import (
+            diff_profile_dirs,
+            diff_renders,
+            diff_with_previous,
+            format_diff_markdown,
+        )
+
+        if args.from_dir or args.to_dir:
+            if not (args.from_dir and args.to_dir):
+                raise ValueError("Specify both --from-dir and --to-dir together")
+            dir_a, dir_b = Path(args.from_dir), Path(args.to_dir)
+            diff = diff_profile_dirs(dir_a, dir_b, label_a=str(dir_a), label_b=str(dir_b))
+        elif args.prev is not None:
+            diff = diff_with_previous(p, args.prev)
+        else:
+            diff = diff_renders(p, args.from_profile, args.to_profile)
         if args.markdown:
             return {"markdown": format_diff_markdown(diff), "diff": diff}
         return diff
@@ -141,9 +160,14 @@ def main():
             sub.add_argument("--include-outputs", action="store_true")
         if cmd == "notes":
             sub.add_argument("--out", default=None)
+        if cmd == "assemble":
+            sub.add_argument("--allow-stale", action="store_true")
         if cmd == "diff":
             sub.add_argument("--from", dest="from_profile", choices=PROFILES, default="preview")
             sub.add_argument("--to", dest="to_profile", choices=PROFILES, default="final")
+            sub.add_argument("--prev", nargs="?", const="preview", choices=PROFILES, default=None)
+            sub.add_argument("--from-dir", default=None)
+            sub.add_argument("--to-dir", default=None)
             sub.add_argument("--markdown", action="store_true")
         if cmd == "pdf-draft":
             sub.add_argument("--title", default=None)

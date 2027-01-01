@@ -53,11 +53,14 @@ def load(name):
     scene = data["manim"]["scene"]
     if entry.suffix != ".py" or not scene.isidentifier():
         raise ValueError("Invalid scene entry")
+    entry_tree = None
     for file in path.rglob("*.py"):
-        ast.parse(confined(path, file).read_text(), filename=str(file))
-    if not any(
-        isinstance(node, ast.ClassDef) and node.name == scene
-        for node in ast.parse(entry.read_text()).body
+        safe_file = confined(path, file)
+        tree = ast.parse(safe_file.read_text(), filename=str(safe_file))
+        if safe_file == entry:
+            entry_tree = tree
+    if entry_tree is None or not any(
+        isinstance(node, ast.ClassDef) and node.name == scene for node in entry_tree.body
     ):
         raise ValueError(f"Missing scene {scene}")
     qa = data["qa"]

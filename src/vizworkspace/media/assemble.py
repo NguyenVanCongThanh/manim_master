@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import tempfile
 import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
 
-from vizworkspace.core.manifest import digest, write
+from vizworkspace.core.locking import lock_output
+from vizworkspace.core.manifest import digest, source_hash, write
 from vizworkspace.core.narration import Cue, NarrationSpec, load_narration
 from vizworkspace.core.paths import ROOT, confined
 from vizworkspace.core.project import load
@@ -73,7 +75,12 @@ def load_series(series_path: str | Path) -> dict:
     return {"path": path, "series": series, "segments": segments}
 
 
-def assemble_series(series_path: str | Path, profile: str = "preview") -> dict:
+def assemble_series(
+    series_path: str | Path,
+    profile: str = "preview",
+    *,
+    allow_stale: bool = False,
+) -> dict:
     """Concatenate rendered segment MP4s, shift subtitles, and write chapters + manifest."""
     cfg = load_series(series_path)
     series_id = cfg["series"]["id"]
@@ -102,6 +109,11 @@ def assemble_series(series_path: str | Path, profile: str = "preview") -> dict:
         actual_hash = digest(video)
         if seg_manifest.get("sha256") != actual_hash:
             raise ValueError(f"Hash mismatch for segment {proj_ref} ({profile})")
+        if not allow_stale and seg_manifest.get("source") != source_hash(proj):
+            raise ValueError(
+                f"Stale segment {proj_ref} ({profile}): source changed since render. "
+                "Re-render or pass allow_stale=True."
+            )
         info = _probe_stream_info(video)
         if ref_spec is None:
             ref_spec = (info["width"], info["height"], info["r_frame_rate"])
@@ -137,15 +149,20 @@ def assemble_series(series_path: str | Path, profile: str = "preview") -> dict:
         )
         offset += info["duration"]
 
-    out_dir = ROOT / "outputs" / "series" / series_id / profile
-    out_dir.mkdir(parents=True, exist_ok=True)
+    series_root = ROOT / "outputs" / "series" / series_id
+    series_root.mkdir(parents=True, exist_ok=True)
+    out_dir = series_root / profile
     out_video = out_dir / "video.mp4"
+    chapters_file = out_dir / "chapters.txt"
 
-    with tempfile.TemporaryDirectory(dir=out_dir) as tmp:
-        tmp_dir = Path(tmp)
-        staged = tmp_dir / "video.mp4"
+    with (
+        lock_output(series_root, series_id, profile),
+        tempfile.TemporaryDirectory(dir=series_root) as tmp,
+    ):
+        stage = Path(tmp)
+        staged = stage / "video.mp4"
         if not any_audio:
-            list_file = tmp_dir / "concat.txt"
+            list_file = stage / "concat.txt"
             lines = []
             for e in entries:
                 escaped = e["video"].replace("'", "'\\''")
@@ -169,6 +186,7 @@ def assemble_series(series_path: str | Path, profile: str = "preview") -> dict:
                 ],
                 check=True,
             )
+            list_file.unlink()
         else:
             # Normalize mixed silent + narrated segments safely through concat filter.
             cmd = [ffmpeg, "-y", "-v", "error"]
@@ -202,27 +220,40 @@ def assemble_series(series_path: str | Path, profile: str = "preview") -> dict:
                 ]
             )
             subprocess.run(cmd, check=True)
-        staged.replace(out_video)
 
-    chapters_file = out_dir / "chapters.txt"
-    chapters_file.write_text("\n".join(chapters) + "\n")
+        (stage / "chapters.txt").write_text("\n".join(chapters) + "\n")
 
-    sub_files = {}
-    if all_cues:
-        write_subtitles(NarrationSpec(tuple(all_cues)), out_dir)
-        sub_files = {"srt": str(out_dir / "subtitles.srt"), "vtt": str(out_dir / "subtitles.vtt")}
+        sub_files = {}
+        if all_cues:
+            write_subtitles(NarrationSpec(tuple(all_cues)), stage)
+            sub_files = {
+                "srt": str(out_dir / "subtitles.srt"),
+                "vtt": str(out_dir / "subtitles.vtt"),
+            }
 
-    manifest_data = {
-        "series": series_id,
-        "title": title,
-        "profile": profile,
-        "created": datetime.now(UTC).isoformat(),
-        "duration": round(offset, 3),
-        "video": str(out_video),
-        "sha256": digest(out_video),
-        "chapters": str(chapters_file),
-        "subtitles": sub_files,
-        "segments": entries,
-    }
-    write(out_dir / "manifest.json", manifest_data)
+        manifest_data = {
+            "series": series_id,
+            "title": title,
+            "profile": profile,
+            "created": datetime.now(UTC).isoformat(),
+            "duration": round(offset, 3),
+            "video": str(out_video),
+            "sha256": digest(staged),
+            "chapters": str(chapters_file),
+            "subtitles": sub_files,
+            "segments": entries,
+        }
+        write(stage / "manifest.json", manifest_data)
+
+        backup = series_root / f".{stage.name}-old"
+        if out_dir.exists():
+            out_dir.rename(backup)
+        try:
+            stage.rename(out_dir)
+        except OSError:
+            if backup.exists():
+                backup.rename(out_dir)
+            raise
+        if backup.exists():
+            shutil.rmtree(backup)
     return manifest_data

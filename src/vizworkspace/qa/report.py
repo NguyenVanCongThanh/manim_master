@@ -23,6 +23,7 @@ def inspect(p, profile, *, motion_stats=False):
         video,
         profile,
         p.duration,
+        full=profile == "final",
         require_audio=bool(narration_spec and narration_spec.has_audio),
     )
     validate_duration(narration_spec, data["duration"])
@@ -36,7 +37,15 @@ def inspect(p, profile, *, motion_stats=False):
     has_audio_track = "audio" in data
     if narration_spec is not None:
         has_subtitles = bool(narration_spec.cues)
-        files = write_subtitles(narration_spec, out) if has_subtitles else {}
+        if has_subtitles:
+            srt_file = out / "subtitles.srt"
+            vtt_file = out / "subtitles.vtt"
+            if srt_file.is_file() and vtt_file.is_file():
+                files = {"srt": srt_file.name, "vtt": vtt_file.name}
+            else:
+                files = write_subtitles(narration_spec, out)
+        else:
+            files = {}
         if narration_spec.has_audio:
             mode = "muxed"
         elif has_audio_track:

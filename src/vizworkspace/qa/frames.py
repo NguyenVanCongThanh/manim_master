@@ -12,7 +12,7 @@ def _render_sheet(tiles, dest):
     draw = ImageDraw.Draw(sheet)
     for idx, (img, timestamp) in enumerate(tiles):
         x, y = idx % 2 * 480, idx // 2 * 296
-        sheet.paste(img.resize((480, 270)), (x, y))
+        sheet.paste(img, (x, y))
         draw.text((x + 10, y + 273), f"{timestamp:.2f} s", fill="white")
     sheet.save(dest)
 

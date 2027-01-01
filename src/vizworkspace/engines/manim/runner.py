@@ -68,6 +68,13 @@ def render(p, profile):
         if narration_spec and narration_spec.cues:
             write_subtitles(narration_spec, stage)
         write(stage / "manifest.json", manifest(p, profile, video))
+        if out.exists():
+            prev_dir = stage / ".prev"
+            for name in ("manifest.json", "technical.json"):
+                prior = out / name
+                if prior.is_file():
+                    prev_dir.mkdir(exist_ok=True)
+                    shutil.copy2(prior, prev_dir / name)
         backup = stage.parent / f".{stage.name}-old"
         if out.exists():
             out.rename(backup)

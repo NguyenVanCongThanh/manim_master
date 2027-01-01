@@ -42,7 +42,7 @@ Import from vizworkspace. The new examples compose native Manim objects and pres
 | choreography.effects | `fade_slide_in` · `pop_in` · `elastic_scale` · `typewriter_reveal` · `focus_pulse` | Cairo-safe, mathematically clean motion presets (no string-template injection) |
 | core.bundle | `viz bundle projects/<id> [--include-outputs]` | Export portable `.viz.zip` archive with `bundle.json` SHA-256 file manifest |
 | core.lesson_notes | `viz notes projects/<id>` | Deterministic Markdown lesson-note export from `project.toml`, `storyboard.md`, `narration.toml`, and `research.md` |
-| qa.diff | `viz diff projects/<id> --from preview --to final [--markdown]` | Compare manifests, durations, formats, motion intervals, and narration cues across render profiles |
+| qa.diff | `viz diff projects/<id> [--prev [PROFILE] \| --from A --to B \| --from-dir D1 --to-dir D2] [--markdown]` | Compare manifests, durations, formats, motion intervals, and narration cues across profiles or `.prev` snapshots |
 | core.pdf_draft | `viz pdf-draft slides.pdf [--title TITLE]` | Extract headings, bullets, and equation hints via `pdftotext` into a draft `storyboard.md` |
 
 Study [arithmetic](../projects/attention-dot-product/scene.py), [slicing](../projects/tensor-slice/scene.py), [search](../projects/search-window/scene.py) and [tracking](../projects/render-journey/scene.py).

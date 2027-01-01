@@ -59,6 +59,7 @@ def test_assemble_series_with_shifted_subtitles(tmp_path, monkeypatch):
         '[[segments]]\nproject = "projects/seg-b"\ntitle = "Part B"\n'
     )
 
+    from vizworkspace.core import manifest as man_mod
     from vizworkspace.core import paths as paths_mod
     from vizworkspace.core import project as proj_mod
     from vizworkspace.media import assemble as asm_mod
@@ -66,6 +67,22 @@ def test_assemble_series_with_shifted_subtitles(tmp_path, monkeypatch):
     monkeypatch.setattr(paths_mod, "ROOT", fake_root)
     monkeypatch.setattr(proj_mod, "ROOT", fake_root)
     monkeypatch.setattr(asm_mod, "ROOT", fake_root)
+    monkeypatch.setattr(man_mod, "ROOT", fake_root)
+
+    # First verify stale segment manifests are rejected by default
+    import pytest
+
+    with pytest.raises(ValueError, match="Stale segment"):
+        assemble_series(series_toml, profile="smoke")
+
+    # Refresh segment manifests with real source_hash and re-run cleanly
+    for name in ("seg-a", "seg-b"):
+        proj = proj_mod.load(f"projects/{name}")
+        out_dir = fake_root / "outputs/projects" / name / "smoke"
+        write(
+            out_dir / "manifest.json",
+            {"sha256": digest(out_dir / "video.mp4"), "source": man_mod.source_hash(proj)},
+        )
 
     res = assemble_series(series_toml, profile="smoke")
     assert res["series"] == "demo-series"
