@@ -13,5 +13,6 @@ Use the upstream **manim** skill for general CE technique. Start with visual-dir
 - Use Scene for fixed diagrams, MovingCameraScene for purposeful tracking and ThreeDScene for actual depth. Preserve shared objects between beats. Keep legacy Lesson.page and rounded views for historical examples.
 - For matrix multiplication use [indexed choreography](references/matrices.md). For depth use [spatial direction](references/spatial.md). For Computer Vision scenes use [CV animation](references/computer-vision.md). For general motion see [design](../../../docs/design-guidelines.md).
 - Register independent groups at named checkpoints, add movement windows, then run preview and inspect. Watch transitions, fix the largest issue and verify the final separately.
+- Include basic procedural SFX (`vizworkspace.media.sfx`: `ambient_bed` + event `cue`s) by default unless explicitly asked for silent output. Use audible gains (`ambient_bed=-18 dB`, cues `-3..-10 dB`). Delete `outputs/projects/<id>/cache` before re-rendering audio changes because Manim drops `add_sound()` on cached partial movies (`skip_animations=True`); confirm with `ffmpeg -af volumedetect`.
 
 Study [the pilot](../../../projects/attention-dot-product/scene.py) for one row-to-cell operation. Never import an external codebase just to demonstrate it.

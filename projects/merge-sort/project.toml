@@ -1,0 +1,22 @@
+schema_version = 1
+
+[project]
+id = "merge-sort"
+title = "Merge Sort — Divide & Conquer"
+language = "en"
+engine = "manim"
+
+[manim]
+entrypoint = "scene.py"
+scene = "Main"
+
+[output]
+aspect_ratio = "16:9"
+
+[qa]
+duration = [40, 58]
+keyframes = [1.5, 5.0, 10.0, 18.0, 32.5, 37.8, 45.0]
+
+[motion]
+"First split" = [3.0, 5.5]
+"Hero merge tie" = [36.8, 39.2]
