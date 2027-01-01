@@ -58,6 +58,58 @@ def run(args):
 
         _, dest = draft_storyboard_from_pdf(args.name, title=args.title, output_path=args.out)
         return {"source": args.name, "output": str(dest)}
+    if cmd == "storage":
+        from .storage import S3Storage, load_storage_config
+
+        storage = S3Storage(load_storage_config())
+        if args.action == "check":
+            return storage.check()
+        return {"prefix": args.prefix, "objects": storage.list_keys(args.prefix)}
+    if cmd in ("push", "pull"):
+        from .storage import (
+            S3Storage,
+            load_storage_config,
+            pull_project,
+            pull_series,
+            push_project,
+            push_series,
+        )
+
+        storage = S3Storage(load_storage_config())
+        is_series = args.series or args.name.endswith(".toml") or args.name.startswith("series/")
+        if is_series:
+            if cmd == "push":
+                return push_series(storage, args.name, args.profile, force=args.force)
+            return pull_series(storage, args.name, args.profile, force=args.force)
+        p = load(args.name)
+        if cmd == "push":
+            return push_project(
+                storage,
+                p,
+                args.profile,
+                force=args.force,
+                include_frames=args.include_frames,
+                include_bundle=args.include_bundle,
+            )
+        return pull_project(
+            storage,
+            p,
+            args.profile,
+            force=args.force,
+            include_frames=args.include_frames,
+        )
+    if cmd == "share":
+        from .storage import S3Storage, load_storage_config, share_project
+
+        storage = S3Storage(load_storage_config())
+        p = load(args.name)
+        return share_project(
+            storage,
+            p,
+            args.profile,
+            filename=args.file,
+            expires_in=args.expires,
+        )
     p = load(args.name)
     if cmd == "check":
         from .qa.latex import check_project_latex
@@ -142,17 +194,35 @@ def main():
         "notes",
         "diff",
         "pdf-draft",
+        "storage",
+        "push",
+        "pull",
+        "share",
     ):
         sub = commands.add_parser(cmd)
-        if cmd not in ("doctor", "list", "view"):
+        if cmd not in ("doctor", "list", "view", "storage"):
             sub.add_argument("name")
+        if cmd == "storage":
+            sub.add_argument("action", choices=("check", "list"))
+            sub.add_argument("--prefix", default="")
         if cmd == "view":
             sub.add_argument("--port", type=int, default=8765)
             sub.add_argument("--no-open", action="store_true")
-        if cmd in ("preview", "inspect", "render", "assemble"):
+        if cmd in ("preview", "inspect", "render", "assemble", "push", "pull", "share"):
             sub.add_argument(
-                "--profile", choices=PROFILES, default="mid" if cmd == "render" else "preview"
+                "--profile",
+                choices=PROFILES,
+                default="mid" if cmd in ("render", "push", "pull", "share") else "preview",
             )
+        if cmd in ("push", "pull"):
+            sub.add_argument("--force", action="store_true")
+            sub.add_argument("--include-frames", action="store_true")
+            sub.add_argument("--series", action="store_true")
+        if cmd == "push":
+            sub.add_argument("--include-bundle", action="store_true")
+        if cmd == "share":
+            sub.add_argument("--expires", type=int, default=86400)
+            sub.add_argument("--file", default="video.mp4")
         if cmd == "inspect":
             sub.add_argument("--motion-stats", action="store_true")
         if cmd == "bundle":

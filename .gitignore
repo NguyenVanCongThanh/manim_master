@@ -9,6 +9,7 @@ outputs/
 media/
 .env
 .env.*
+!.env.example
 .DS_Store
 
 !src/vizworkspace/media/
