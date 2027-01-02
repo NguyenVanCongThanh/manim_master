@@ -1,0 +1,24 @@
+schema_version = 1
+
+[project]
+id = "project-lifecycle"
+title = "A Project's Journey Through manim_master"
+language = "en"
+engine = "manim"
+
+[manim]
+entrypoint = "scene.py"
+scene = "Main"
+
+[output]
+aspect_ratio = "16:9"
+
+[qa]
+keyframes = [4.2, 11.5, 15.0, 18.5, 24.5, 29.0, 35.0, 39.2, 44.5]
+duration = [38, 54]
+
+[motion]
+"Render staging and atomic promotion" = [5.5, 11.5]
+"QA stale-hash guard and contact sheet" = [12.5, 18.5]
+"B2 SHA-256 deduplicated push and share" = [20.0, 29.0]
+"viz view catalog merge and async pull" = [30.5, 39.5]
